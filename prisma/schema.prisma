@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id         String       @id @default(cuid())
+  phone      String       @unique
+  firstName  String
+  lastName   String
+  pin        String?
+  role       String       @default("teacher")
+  createdAt  DateTime     @default(now())
+  attendance Attendance[]
+}
+
+model Attendance {
+  id            String    @id @default(cuid())
+  userId        String
+  date          DateTime  @db.Date
+  checkInAt     DateTime?
+  checkOutAt    DateTime?
+  workedMinutes Int?
+  status        String    @default("open")
+  user          User      @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+}
