@@ -1,0 +1,64 @@
+{
+  "common": {
+    "appName": "Мектеп",
+    "ru": "Рус",
+    "ky": "Кыр",
+    "loading": "Загрузка...",
+    "error": "Ошибка",
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "close": "Закрыть"
+  },
+  "modals": {
+    "registration": {
+      "title": "Регистрация",
+      "phone": "Номер телефона",
+      "firstName": "Имя",
+      "lastName": "Фамилия",
+      "submit": "Зарегистрироваться",
+      "phonePlaceholder": "+996 700 000000"
+    },
+    "checkIn": {
+      "title": "Я пришёл",
+      "subtitle": "Отметьте ваш приход в школу",
+      "button": "Отметить приход",
+      "success": "Приход отмечен"
+    },
+    "checkOut": {
+      "title": "Я ухожу",
+      "subtitle": "Отметьте ваш уход из школы",
+      "button": "Отметить уход",
+      "success": "Уход отмечен"
+    }
+  },
+  "dashboard": {
+    "daysPresent": "Дней присутствия",
+    "totalHours": "Всего часов",
+    "avgArrival": "Средний приход",
+    "shortDays": "Коротких дней",
+    "streak": "Серия",
+    "calendar": "Календарь явки",
+    "weekChart": "Часы за неделю",
+    "dayDone": "День завершён",
+    "workedHours": "Отработано {hours}ч {minutes}м"
+  },
+  "admin": {
+    "title": "Директор / Завуч",
+    "week": "Неделя",
+    "prevWeek": "← Пред.",
+    "nextWeek": "След. →",
+    "teacher": "Учитель",
+    "total": "Итого",
+    "copyData": "Скопировать данные",
+    "copied": "Скопировано!",
+    "days": {
+      "mon": "Пн",
+      "tue": "Вт",
+      "wed": "Ср",
+      "thu": "Чт",
+      "fri": "Пт",
+      "sat": "Сб",
+      "sun": "Вс"
+    }
+  }
+}

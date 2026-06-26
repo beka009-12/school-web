@@ -1,19 +1,25 @@
 import type { Metadata } from "next"
 import "./globals.scss"
 import LayoutClient from "./layout.c"
+import { getLocale, getMessages } from "next-intl/server"
 
 export const metadata: Metadata = {
   title: "Мектеп",
   description: "Учёт прихода учителей",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale()
+  const messages = await getMessages()
+
   return (
-    <html lang="ru">
+    <html lang={locale}>
       <body>
-        <LayoutClient>{children}</LayoutClient>
+        <LayoutClient messages={messages} locale={locale}>
+          {children}
+        </LayoutClient>
       </body>
     </html>
   )

@@ -1,0 +1,64 @@
+{
+  "common": {
+    "appName": "Мектеп",
+    "ru": "Рус",
+    "ky": "Кыр",
+    "loading": "Жүктөлүүдө...",
+    "error": "Ката",
+    "save": "Сактоо",
+    "cancel": "Жокко чыгаруу",
+    "close": "Жабуу"
+  },
+  "modals": {
+    "registration": {
+      "title": "Каттоо",
+      "phone": "Телефон номери",
+      "firstName": "Аты",
+      "lastName": "Фамилиясы",
+      "submit": "Катталуу",
+      "phonePlaceholder": "+996 700 000000"
+    },
+    "checkIn": {
+      "title": "Мен келдим",
+      "subtitle": "Мектепке келгениңизди белгилеңиз",
+      "button": "Келгенди белгилөө",
+      "success": "Келгени белгиленди"
+    },
+    "checkOut": {
+      "title": "Мен кетем",
+      "subtitle": "Мектептен кеткениңизди белгилеңиз",
+      "button": "Кеткенди белгилөө",
+      "success": "Кеткени белгиленди"
+    }
+  },
+  "dashboard": {
+    "daysPresent": "Катышкан күндөр",
+    "totalHours": "Бардык саат",
+    "avgArrival": "Орточо келүү",
+    "shortDays": "Кыска күндөр",
+    "streak": "Сериясы",
+    "calendar": "Катышуу календары",
+    "weekChart": "Жумадагы саат",
+    "dayDone": "Күн аяктады",
+    "workedHours": "{hours}с {minutes}м иштелди"
+  },
+  "admin": {
+    "title": "Директор / Завуч",
+    "week": "Жума",
+    "prevWeek": "← Мурунку",
+    "nextWeek": "Кийинки →",
+    "teacher": "Мугалим",
+    "total": "Жыйынтык",
+    "copyData": "Маалыматты көчүрүү",
+    "copied": "Көчүрүлдү!",
+    "days": {
+      "mon": "Дш",
+      "tue": "Шш",
+      "wed": "Шр",
+      "thu": "Бш",
+      "fri": "Жм",
+      "sat": "Иш",
+      "sun": "Жк"
+    }
+  }
+}
