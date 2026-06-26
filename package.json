@@ -1,0 +1,53 @@
+{
+  "name": "school-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "generate-api": "orval"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.8.0",
+    "@tanstack/react-query": "^5.101.1",
+    "@tanstack/react-query-devtools": "^5.101.1",
+    "@tanstack/react-table": "^8.21.3",
+    "axios": "^1.18.1",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "iron-session": "^8.0.4",
+    "motion": "^12.42.0",
+    "next": "16.2.9",
+    "next-intl": "^4.13.0",
+    "orval": "^8.19.0",
+    "prisma": "^7.8.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hook-form": "^7.80.0",
+    "react-hot-toast": "^2.6.0",
+    "recharts": "^3.9.0",
+    "sass": "^1.101.0",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.9",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
+}
