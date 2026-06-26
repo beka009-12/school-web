@@ -6,6 +6,11 @@ import { getLocale, getMessages } from "next-intl/server"
 export const metadata: Metadata = {
   title: "Мектеп",
   description: "Учёт прихода учителей",
+  manifest: "/manifest.json",
+}
+
+export const viewport = {
+  themeColor: "#3730A3",
 }
 
 export default async function RootLayout({
