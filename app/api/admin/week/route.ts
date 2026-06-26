@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server"
+import { startOfWeek, addDays, format } from "date-fns"
+import { toZonedTime } from "date-fns-tz"
+import { prisma } from "@/src/lib/prisma"
+import { getSession } from "@/src/lib/session"
+import { SCHOOL_TZ } from "@/src/lib/date-helpers"
+
+export async function GET(request: Request) {
+  try {
+    const session = await getSession()
+    if (!session.userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+    if (session.role !== "admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+
+    const { searchParams } = new URL(request.url)
+    const offset = parseInt(searchParams.get("offset") ?? "0", 10)
+
+    const now = toZonedTime(new Date(), SCHOOL_TZ)
+    const weekStart = addDays(startOfWeek(now, { weekStartsOn: 1 }), offset * 7)
+    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+
+    const teachers = await prisma.user.findMany({
+      where: { role: "teacher" },
+      include: {
+        attendance: {
+          where: {
+            date: {
+              gte: weekDays[0],
+              lte: weekDays[6],
+            },
+          },
+        },
+      },
+      orderBy: { lastName: "asc" },
+    })
+
+    const rows = teachers.map((teacher) => {
+      const days: Record<string, number | null> = {}
+      let totalMinutes = 0
+
+      weekDays.forEach((day) => {
+        const key = format(day, "yyyy-MM-dd")
+        const rec = teacher.attendance.find(
+          (a) => format(a.date, "yyyy-MM-dd") === key
+        )
+        days[key] = rec?.workedMinutes ?? null
+        totalMinutes += rec?.workedMinutes ?? 0
+      })
+
+      return {
+        id: teacher.id,
+        name: `${teacher.lastName} ${teacher.firstName}`,
+        days,
+        totalMinutes,
+      }
+    })
+
+    return NextResponse.json({
+      weekStart: format(weekDays[0], "yyyy-MM-dd"),
+      weekEnd: format(weekDays[6], "yyyy-MM-dd"),
+      days: weekDays.map((d) => format(d, "yyyy-MM-dd")),
+      rows,
+    })
+  } catch (error) {
+    console.error("[GET /api/admin/week]", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  }
+}
