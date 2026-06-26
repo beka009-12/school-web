@@ -1,0 +1,259 @@
+{
+  "openapi": "3.0.0",
+  "info": { "title": "School Attendance API", "version": "1.0.0" },
+  "paths": {
+    "/api/register": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": ["auth"],
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attendance/today": {
+      "get": {
+        "tags": ["attendance"],
+        "operationId": "getAttendanceToday",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TodayResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attendance/check-in": {
+      "post": {
+        "tags": ["attendance"],
+        "operationId": "checkIn",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceRecordResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attendance/check-out": {
+      "post": {
+        "tags": ["attendance"],
+        "operationId": "checkOut",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttendanceRecordResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": ["stats"],
+        "operationId": "getStats",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StatsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/week": {
+      "get": {
+        "tags": ["admin"],
+        "operationId": "getAdminWeek",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": { "type": "integer", "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminWeekResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["phone", "firstName", "lastName"],
+        "properties": {
+          "phone": { "type": "string" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["phone"],
+        "properties": {
+          "phone": { "type": "string" }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      },
+      "AttendanceRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "date": { "type": "string" },
+          "checkInAt": { "type": "string", "nullable": true },
+          "checkOutAt": { "type": "string", "nullable": true },
+          "workedMinutes": { "type": "integer", "nullable": true },
+          "status": { "type": "string" }
+        }
+      },
+      "TodayResponse": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "nullable": true,
+            "allOf": [{ "$ref": "#/components/schemas/AttendanceRecord" }]
+          }
+        }
+      },
+      "AttendanceRecordResponse": {
+        "type": "object",
+        "properties": {
+          "record": { "$ref": "#/components/schemas/AttendanceRecord" }
+        }
+      },
+      "CalendarDay": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string" },
+          "status": { "type": "string" },
+          "workedMinutes": { "type": "integer", "nullable": true }
+        }
+      },
+      "WeekDay": {
+        "type": "object",
+        "properties": {
+          "day": { "type": "string" },
+          "minutes": { "type": "integer" }
+        }
+      },
+      "StatsResponse": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CalendarDay" }
+          },
+          "weekChart": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WeekDay" }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "presentDays": { "type": "integer" },
+              "totalMinutes": { "type": "integer" },
+              "shortDays": { "type": "integer" },
+              "avgArrivalMinutes": { "type": "integer", "nullable": true },
+              "streak": { "type": "integer" }
+            }
+          }
+        }
+      },
+      "AdminWeekRow": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "days": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "nullable": true }
+          },
+          "totalMinutes": { "type": "integer" }
+        }
+      },
+      "AdminWeekResponse": {
+        "type": "object",
+        "properties": {
+          "weekStart": { "type": "string" },
+          "weekEnd": { "type": "string" },
+          "days": { "type": "array", "items": { "type": "string" } },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminWeekRow" }
+          }
+        }
+      }
+    }
+  }
+}
