@@ -1,0 +1,50 @@
+.wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.th {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tr {
+  &:not(:last-child) td {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &:hover td {
+    background: var(--color-surface);
+  }
+}
+
+.td {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+}
+
+.dayLabel {
+  display: block;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.dayDate {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}

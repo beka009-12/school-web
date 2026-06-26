@@ -5,6 +5,14 @@ import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 
+interface AttendanceRecord {
+  date: Date
+  checkInAt: Date | null
+  checkOutAt: Date | null
+  workedMinutes: number | null
+  status: string
+}
+
 export async function GET() {
   try {
     const session = await getSession()
@@ -16,7 +24,7 @@ export async function GET() {
     const thirtyDaysAgo = subDays(now, 30)
     const weekStart = startOfWeek(now, { weekStartsOn: 1 })
 
-    const records = await prisma.attendance.findMany({
+    const records: AttendanceRecord[] = await prisma.attendance.findMany({
       where: {
         userId: session.userId,
         date: { gte: thirtyDaysAgo },

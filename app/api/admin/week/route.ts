@@ -5,6 +5,18 @@ import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 
+interface AttendanceRecord {
+  date: Date
+  workedMinutes: number | null
+}
+
+interface TeacherWithAttendance {
+  id: string
+  firstName: string
+  lastName: string
+  attendance: AttendanceRecord[]
+}
+
 export async function GET(request: Request) {
   try {
     const session = await getSession()
@@ -37,7 +49,7 @@ export async function GET(request: Request) {
       orderBy: { lastName: "asc" },
     })
 
-    const rows = teachers.map((teacher) => {
+    const rows = teachers.map((teacher: TeacherWithAttendance) => {
       const days: Record<string, number | null> = {}
       let totalMinutes = 0
 

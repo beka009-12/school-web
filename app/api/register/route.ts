@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     )
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors }, { status: 400 })
+      return NextResponse.json({ error: error.issues }, { status: 400 })
     }
     console.error("[POST /api/register]", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })

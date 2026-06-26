@@ -1,0 +1,24 @@
+.btn {
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-text);
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  align-self: flex-start;
+
+  &:hover {
+    background: #1E293B;
+  }
+}
+
+.copied {
+  background: var(--color-success);
+
+  &:hover {
+    background: var(--color-success);
+  }
+}

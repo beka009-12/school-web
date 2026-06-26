@@ -49,7 +49,7 @@ export function WeekChart({ weekChart }: WeekChartProps) {
               unit="ч"
             />
             <Tooltip
-              formatter={(value: number) => [`${value}ч`, "Часов"]}
+              formatter={(value) => [`${value ?? 0}ч`, "Часов"]}
               contentStyle={{
                 border: "1px solid var(--color-border)",
                 borderRadius: "8px",

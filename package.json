@@ -10,10 +10,12 @@
     "generate-api": "orval"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "@tanstack/react-query": "^5.101.1",
     "@tanstack/react-query-devtools": "^5.101.1",
     "@tanstack/react-table": "^8.21.3",
+    "@types/pg": "^8.20.0",
     "axios": "^1.18.1",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
@@ -22,6 +24,7 @@
     "next": "16.2.9",
     "next-intl": "^4.13.0",
     "orval": "^8.19.0",
+    "pg": "^8.22.0",
     "prisma": "^7.8.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
