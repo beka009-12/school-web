@@ -17,6 +17,7 @@
     "@tanstack/react-table": "^8.21.3",
     "@types/pg": "^8.20.0",
     "axios": "^1.18.1",
+    "bcryptjs": "^3.0.3",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "iron-session": "^8.0.4",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
