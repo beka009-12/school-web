@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { motion } from "motion/react"
+import { motion, AnimatePresence } from "motion/react"
 import axios from "axios"
 import { PinInput } from "@/src/components/ui/pin-input/PinInput"
 import { springs } from "@/src/lib/motion-tokens"
@@ -9,10 +9,35 @@ import scss from "./page.module.scss"
 
 export function LoginClient() {
   const router = useRouter()
+
+  const [step,    setStep]    = useState<"phone" | "pin">("phone")
   const [phone,   setPhone]   = useState("")
   const [pin,     setPin]     = useState("")
   const [error,   setError]   = useState("")
   const [loading, setLoading] = useState(false)
+
+  const goToPin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!phone) { setError("Введите номер телефона"); return }
+    setLoading(true)
+    setError("")
+    try {
+      // 409 = phone exists in DB → can proceed to PIN
+      // 200 = phone not found → not registered
+      await axios.get(`/api/check-phone?phone=${encodeURIComponent(phone)}`)
+      setError("Аккаунт не найден. Сначала зарегистрируйтесь.")
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } }).response?.status
+      if (status === 409) {
+        setPin("")
+        setStep("pin")
+      } else {
+        setError("Ошибка проверки. Попробуйте ещё раз.")
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,7 +50,7 @@ export function LoginClient() {
       router.refresh()
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response?.status
-      if (status === 401) setError("Неверный номер или PIN-код.")
+      if (status === 401) setError("Неверный PIN-код.")
       else setError("Ошибка. Попробуйте ещё раз.")
     } finally {
       setLoading(false)
@@ -41,31 +66,78 @@ export function LoginClient() {
           <p className={scss.tagline}>Вход в аккаунт</p>
         </div>
 
-        <form onSubmit={submit} className={scss.form}>
-          <div className={scss.field}>
-            <label className={scss.label}>Номер телефона</label>
-            <input
-              className={scss.input}
-              type="tel"
-              placeholder="+996 700 000000"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="tel"
-            />
-          </div>
+        <AnimatePresence mode="wait" initial={false}>
 
-          <PinInput value={pin} onChange={setPin} label="PIN-код" error={error} />
+          {step === "phone" && (
+            <motion.form
+              key="phone"
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className={scss.form}
+              onSubmit={goToPin}
+            >
+              <div className={scss.field}>
+                <label className={scss.label}>Номер телефона</label>
+                <input
+                  className={scss.input}
+                  type="tel"
+                  placeholder="+996 700 000000"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  autoComplete="tel"
+                  autoFocus
+                />
+              </div>
 
-          <motion.button
-            type="submit"
-            className={scss.button}
-            disabled={loading}
-            whileTap={{ scale: 0.97 }}
-            transition={springs.snappy}
-          >
-            {loading ? <span className={scss.spinner} /> : "Войти"}
-          </motion.button>
-        </form>
+              {error && <span className={scss.error}>{error}</span>}
+
+              <motion.button
+                type="submit"
+                className={scss.button}
+                disabled={loading}
+                whileTap={{ scale: 0.97 }}
+                transition={springs.snappy}
+              >
+                {loading ? <span className={scss.spinner} /> : "Далее →"}
+              </motion.button>
+            </motion.form>
+          )}
+
+          {step === "pin" && (
+            <motion.form
+              key="pin"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className={scss.form}
+              onSubmit={submit}
+            >
+              <PinInput value={pin} onChange={setPin} label="PIN-код" error={error} />
+
+              <motion.button
+                type="submit"
+                className={scss.button}
+                disabled={loading}
+                whileTap={{ scale: 0.97 }}
+                transition={springs.snappy}
+              >
+                {loading ? <span className={scss.spinner} /> : "Войти"}
+              </motion.button>
+
+              <button
+                type="button"
+                className={scss.backBtn}
+                onClick={() => { setStep("phone"); setError("") }}
+              >
+                ← Назад
+              </button>
+            </motion.form>
+          )}
+
+        </AnimatePresence>
 
         <p className={scss.switchRow}>
           Нет аккаунта?{" "}
