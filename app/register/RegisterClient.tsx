@@ -12,12 +12,13 @@ interface Step1 { phone: string; firstName: string; lastName: string }
 export function RegisterClient() {
   const router = useRouter()
 
-  const [step,    setStep]    = useState<"info" | "pin">("info")
-  const [step1,   setStep1]   = useState<Step1>({ phone: "", firstName: "", lastName: "" })
-  const [pin,     setPin]     = useState("")
-  const [pinCfm,  setPinCfm]  = useState("")
-  const [error,   setError]   = useState("")
-  const [loading, setLoading] = useState(false)
+  const [step,     setStep]     = useState<"info" | "pin">("info")
+  const [pinPhase, setPinPhase] = useState<1 | 2>(1)
+  const [step1,    setStep1]    = useState<Step1>({ phone: "", firstName: "", lastName: "" })
+  const [pin,      setPin]      = useState("")
+  const [pinCfm,   setPinCfm]   = useState("")
+  const [error,    setError]    = useState("")
+  const [loading,  setLoading]  = useState(false)
 
   const goToPin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,21 +30,30 @@ export function RegisterClient() {
     setError("")
     try {
       await axios.get(`/api/check-phone?phone=${encodeURIComponent(step1.phone)}`)
-      setPin("")
-      setPinCfm("")
-      setStep("pin")
+      setError("Этот номер уже зарегистрирован")
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response?.status
-      if (status === 409) setError("Этот номер уже зарегистрирован")
-      else setError("Ошибка проверки. Попробуйте ещё раз.")
+      if (status === 409) {
+        setPin("")
+        setPinCfm("")
+        setPinPhase(1)
+        setStep("pin")
+      } else {
+        setError("Ошибка проверки. Попробуйте ещё раз.")
+      }
     } finally {
       setLoading(false)
     }
   }
 
+  const goToConfirm = () => {
+    setError("")
+    setPinCfm("")
+    setPinPhase(2)
+  }
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (pin.length < 4) { setError("Введите 4-значный PIN"); return }
     if (pin !== pinCfm) { setError("PIN-коды не совпадают"); return }
     setLoading(true)
     setError("")
@@ -124,29 +134,54 @@ export function RegisterClient() {
               onSubmit={submit}
             >
               <p className={scss.formTitle}>Создайте PIN-код</p>
-              <p className={scss.formSubtitle}>
-                Запомните его — он нужен для входа в аккаунт
-              </p>
+              <p className={scss.formSubtitle}>Запомните его — он нужен для входа</p>
 
               <PinInput value={pin} onChange={setPin} label="Введите PIN" />
-              <PinInput value={pinCfm} onChange={setPinCfm} label="Повторите PIN" />
 
-              {error && <span className={scss.error}>{error}</span>}
+              <AnimatePresence>
+                {pinPhase === 2 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <PinInput value={pinCfm} onChange={setPinCfm} label="Повторите PIN" error={error} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              <motion.button
-                type="submit"
-                className={scss.button}
-                disabled={loading}
-                whileTap={{ scale: 0.97 }}
-                transition={springs.snappy}
-              >
-                {loading ? <span className={scss.spinner} /> : "Зарегистрироваться"}
-              </motion.button>
+              {pinPhase === 1 ? (
+                <motion.button
+                  type="button"
+                  key="next"
+                  className={scss.button}
+                  disabled={pin.length < 4}
+                  onClick={goToConfirm}
+                  whileTap={{ scale: 0.97 }}
+                  transition={springs.snappy}
+                >
+                  Далее →
+                </motion.button>
+              ) : (
+                <motion.button
+                  type="submit"
+                  key="submit"
+                  className={scss.button}
+                  disabled={loading || pinCfm.length < 4}
+                  whileTap={{ scale: 0.97 }}
+                  transition={springs.snappy}
+                >
+                  {loading ? <span className={scss.spinner} /> : "Зарегистрироваться"}
+                </motion.button>
+              )}
 
               <button
                 type="button"
                 className={scss.backBtn}
-                onClick={() => { setStep("info"); setError("") }}
+                onClick={() => {
+                  if (pinPhase === 2) { setPinPhase(1); setError(""); setPinCfm("") }
+                  else { setStep("info"); setError("") }
+                }}
               >
                 ← Назад
               </button>
