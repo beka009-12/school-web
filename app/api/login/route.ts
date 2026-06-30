@@ -33,17 +33,13 @@ export async function POST(request: Request) {
 
     // Teacher path — verify bcrypt PIN
     const user = await prisma.user.findUnique({ where: { phone } })
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
-    }
 
-    if (!user.pin) {
-      return NextResponse.json({ error: "PIN not set" }, { status: 401 })
-    }
+    // Dummy hash run when user is missing to equalise bcrypt timing
+    const dummyHash = "$2a$10$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    const pinOk = await bcrypt.compare(pin, user?.pin ?? dummyHash)
 
-    const pinOk = await bcrypt.compare(pin, user.pin)
-    if (!pinOk) {
-      return NextResponse.json({ error: "Invalid PIN" }, { status: 401 })
+    if (!user || !user.pin || !pinOk) {
+      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
     const session = await getSession()

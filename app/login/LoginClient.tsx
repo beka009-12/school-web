@@ -25,8 +25,7 @@ export function LoginClient() {
       router.refresh()
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response?.status
-      if (status === 404) setError("Аккаунт не найден. Проверьте номер.")
-      else if (status === 401) setError("Неверный PIN-код.")
+      if (status === 401) setError("Неверный номер или PIN-код.")
       else setError("Ошибка. Попробуйте ещё раз.")
     } finally {
       setLoading(false)
