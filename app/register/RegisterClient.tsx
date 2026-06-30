@@ -1,0 +1,155 @@
+"use client"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { motion, AnimatePresence } from "motion/react"
+import axios from "axios"
+import { PinInput } from "@/src/components/ui/pin-input/PinInput"
+import { springs } from "@/src/lib/motion-tokens"
+import scss from "./page.module.scss"
+
+interface Step1 { phone: string; firstName: string; lastName: string }
+
+export function RegisterClient() {
+  const router = useRouter()
+
+  const [step,    setStep]    = useState<1 | 2>(1)
+  const [step1,   setStep1]   = useState<Step1>({ phone: "", firstName: "", lastName: "" })
+  const [pin,     setPin]     = useState("")
+  const [pinCfm,  setPinCfm]  = useState("")
+  const [error,   setError]   = useState("")
+  const [loading, setLoading] = useState(false)
+
+  const goStep2 = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!step1.phone || !step1.firstName || !step1.lastName) {
+      setError("Заполните все поля")
+      return
+    }
+    setError("")
+    setPin("")
+    setPinCfm("")
+    setStep(2)
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (pin.length < 4)  { setError("Введите 4-значный PIN"); return }
+    if (pin !== pinCfm)  { setError("PIN-коды не совпадают"); return }
+    setLoading(true)
+    setError("")
+    try {
+      await axios.post("/api/register", { ...step1, pin })
+      router.push("/")
+      router.refresh()
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } }).response?.status
+      if (status === 409) setError("Этот номер уже зарегистрирован")
+      else setError("Ошибка регистрации. Попробуйте ещё раз.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className={scss.page}>
+      <div className={scss.card}>
+
+        <div className={scss.brand}>
+          <div className={scss.logo}>М</div>
+          <h1 className={scss.appName}>Мектеп</h1>
+        </div>
+
+        <div className={scss.steps}>
+          <div className={`${scss.step} ${step >= 1 ? scss.stepActive : ""}`}>1</div>
+          <div className={scss.stepLine} />
+          <div className={`${scss.step} ${step === 2 ? scss.stepActive : ""}`}>2</div>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {step === 1 && (
+            <motion.form
+              key="step1"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={scss.form}
+              onSubmit={goStep2}
+            >
+              <p className={scss.stepTitle}>Ваши данные</p>
+
+              {(["phone", "firstName", "lastName"] as const).map((field) => (
+                <div key={field} className={scss.field}>
+                  <label className={scss.label}>
+                    {{ phone: "Номер телефона", firstName: "Имя", lastName: "Фамилия" }[field]}
+                  </label>
+                  <input
+                    className={scss.input}
+                    type={field === "phone" ? "tel" : "text"}
+                    placeholder={field === "phone" ? "+996 700 000000" : ""}
+                    value={step1[field]}
+                    onChange={(e) => setStep1((s) => ({ ...s, [field]: e.target.value }))}
+                    autoComplete={field === "phone" ? "tel" : field}
+                  />
+                </div>
+              ))}
+
+              {error && <span className={scss.error}>{error}</span>}
+
+              <motion.button
+                type="submit"
+                className={scss.button}
+                whileTap={{ scale: 0.97 }}
+                transition={springs.snappy}
+              >
+                Далее →
+              </motion.button>
+            </motion.form>
+          )}
+
+          {step === 2 && (
+            <motion.form
+              key="step2"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={scss.form}
+              onSubmit={submit}
+            >
+              <p className={scss.stepTitle}>Придумайте PIN-код</p>
+
+              <PinInput value={pin} onChange={setPin} label="Введите PIN" />
+              <PinInput value={pinCfm} onChange={setPinCfm} label="Повторите PIN" />
+
+              {error && <span className={scss.error}>{error}</span>}
+
+              <motion.button
+                type="submit"
+                className={scss.button}
+                disabled={loading}
+                whileTap={{ scale: 0.97 }}
+                transition={springs.snappy}
+              >
+                {loading ? <span className={scss.spinner} /> : "Зарегистрироваться"}
+              </motion.button>
+
+              <button
+                type="button"
+                className={scss.backBtn}
+                onClick={() => { setStep(1); setError("") }}
+              >
+                ← Назад
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        <p className={scss.switchRow}>
+          Уже есть аккаунт?{" "}
+          <a href="/login" className={scss.switchLink}>Войти</a>
+        </p>
+      </div>
+    </div>
+  )
+}
