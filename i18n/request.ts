@@ -8,6 +8,7 @@ export default getRequestConfig(async () => {
 
   return {
     locale: validLocale,
+    timeZone: "Asia/Bishkek",
     messages: (await import(`../src/i18n/${validLocale}.json`)).default,
   }
 })
