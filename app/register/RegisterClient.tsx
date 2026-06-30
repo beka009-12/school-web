@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
 import axios from "axios"
@@ -7,37 +7,51 @@ import { PinInput } from "@/src/components/ui/pin-input/PinInput"
 import { springs } from "@/src/lib/motion-tokens"
 import scss from "./page.module.scss"
 
-interface Step1 { phone: string; firstName: string; lastName: string }
+interface InfoData { phone: string; firstName: string; lastName: string }
+
+type Screen = "info" | "pin-enter" | "pin-confirm"
+
+const ease = [0.22, 1, 0.36, 1] as const
 
 export function RegisterClient() {
   const router = useRouter()
 
-  const [step,     setStep]     = useState<"info" | "pin">("info")
-  const [pinPhase, setPinPhase] = useState<1 | 2>(1)
-  const [step1,    setStep1]    = useState<Step1>({ phone: "", firstName: "", lastName: "" })
-  const [pin,      setPin]      = useState("")
-  const [pinCfm,   setPinCfm]   = useState("")
-  const [error,    setError]    = useState("")
-  const [loading,  setLoading]  = useState(false)
+  const [screen,  setScreen]  = useState<Screen>("info")
+  const [info,    setInfo]    = useState<InfoData>({ phone: "", firstName: "", lastName: "" })
+  const [pin,     setPin]     = useState("")
+  const [pinCfm,  setPinCfm]  = useState("")
+  const [error,   setError]   = useState("")
+  const [loading, setLoading] = useState(false)
+
+  // Auto-advance to confirm screen when first PIN is complete
+  useEffect(() => {
+    if (screen === "pin-enter" && pin.length === 4) {
+      const t = setTimeout(() => {
+        setPinCfm("")
+        setError("")
+        setScreen("pin-confirm")
+      }, 180)
+      return () => clearTimeout(t)
+    }
+  }, [pin, screen])
 
   const goToPin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!step1.phone || !step1.firstName || !step1.lastName) {
+    if (!info.phone || !info.firstName || !info.lastName) {
       setError("Заполните все поля")
       return
     }
     setLoading(true)
     setError("")
     try {
-      await axios.get(`/api/check-phone?phone=${encodeURIComponent(step1.phone)}`)
+      await axios.get(`/api/check-phone?phone=${encodeURIComponent(info.phone)}`)
       setError("Этот номер уже зарегистрирован")
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response?.status
       if (status === 409) {
         setPin("")
         setPinCfm("")
-        setPinPhase(1)
-        setStep("pin")
+        setScreen("pin-enter")
       } else {
         setError("Ошибка проверки. Попробуйте ещё раз.")
       }
@@ -46,19 +60,14 @@ export function RegisterClient() {
     }
   }
 
-  const goToConfirm = () => {
-    setError("")
-    setPinCfm("")
-    setPinPhase(2)
-  }
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (pin !== pinCfm) { setError("PIN-коды не совпадают"); return }
+    if (pinCfm.length < 4) { setError("Введите PIN для подтверждения"); return }
+    if (pin !== pinCfm)    { setError("PIN-коды не совпадают"); return }
     setLoading(true)
     setError("")
     try {
-      await axios.post("/api/register", { ...step1, pin })
+      await axios.post("/api/register", { ...info, pin })
       router.push("/")
       router.refresh()
     } catch (err: unknown) {
@@ -70,9 +79,32 @@ export function RegisterClient() {
     }
   }
 
+  const goBack = () => {
+    setError("")
+    if (screen === "pin-confirm") { setPin(""); setPinCfm(""); setScreen("pin-enter") }
+    else if (screen === "pin-enter") { setScreen("info") }
+  }
+
   return (
     <div className={scss.page}>
       <div className={scss.card}>
+
+        {/* Back button — top left, only when not on first screen */}
+        <AnimatePresence>
+          {screen !== "info" && (
+            <motion.button
+              type="button"
+              className={scss.backTop}
+              onClick={goBack}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -6 }}
+              transition={{ duration: 0.18 }}
+            >
+              ←
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         <div className={scss.brand}>
           <div className={scss.logo}>М</div>
@@ -81,13 +113,13 @@ export function RegisterClient() {
 
         <AnimatePresence mode="wait" initial={false}>
 
-          {step === "info" && (
+          {screen === "info" && (
             <motion.form
               key="info"
-              initial={{ opacity: 0, x: -24 }}
+              initial={{ opacity: 0, x: -28 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ duration: 0.22, ease }}
               className={scss.form}
               onSubmit={goToPin}
             >
@@ -102,8 +134,8 @@ export function RegisterClient() {
                     className={scss.input}
                     type={field === "phone" ? "tel" : "text"}
                     placeholder={field === "phone" ? "+996 700 000000" : ""}
-                    value={step1[field]}
-                    onChange={(e) => setStep1((s) => ({ ...s, [field]: e.target.value }))}
+                    value={info[field]}
+                    onChange={(e) => setInfo((s) => ({ ...s, [field]: e.target.value }))}
                     autoComplete={field === "phone" ? "tel" : field}
                   />
                 </div>
@@ -123,68 +155,44 @@ export function RegisterClient() {
             </motion.form>
           )}
 
-          {step === "pin" && (
-            <motion.form
-              key="pin"
-              initial={{ opacity: 0, x: 24 }}
+          {screen === "pin-enter" && (
+            <motion.div
+              key="pin-enter"
+              initial={{ opacity: 0, x: 28 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, x: -28 }}
+              transition={{ duration: 0.22, ease }}
               className={scss.form}
-              onSubmit={submit}
             >
               <p className={scss.formTitle}>Создайте PIN-код</p>
               <p className={scss.formSubtitle}>Запомните его — он нужен для входа</p>
-
               <PinInput value={pin} onChange={setPin} label="Введите PIN" />
+            </motion.div>
+          )}
 
-              <AnimatePresence>
-                {pinPhase === 2 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <PinInput value={pinCfm} onChange={setPinCfm} label="Повторите PIN" error={error} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+          {screen === "pin-confirm" && (
+            <motion.form
+              key="pin-confirm"
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 28 }}
+              transition={{ duration: 0.22, ease }}
+              className={scss.form}
+              onSubmit={submit}
+            >
+              <p className={scss.formTitle}>Подтвердите PIN-код</p>
+              <p className={scss.formSubtitle}>Введите PIN ещё раз</p>
+              <PinInput value={pinCfm} onChange={setPinCfm} label="Повторите PIN" error={error} />
 
-              {pinPhase === 1 ? (
-                <motion.button
-                  type="button"
-                  key="next"
-                  className={scss.button}
-                  disabled={pin.length < 4}
-                  onClick={goToConfirm}
-                  whileTap={{ scale: 0.97 }}
-                  transition={springs.snappy}
-                >
-                  Далее →
-                </motion.button>
-              ) : (
-                <motion.button
-                  type="submit"
-                  key="submit"
-                  className={scss.button}
-                  disabled={loading || pinCfm.length < 4}
-                  whileTap={{ scale: 0.97 }}
-                  transition={springs.snappy}
-                >
-                  {loading ? <span className={scss.spinner} /> : "Зарегистрироваться"}
-                </motion.button>
-              )}
-
-              <button
-                type="button"
-                className={scss.backBtn}
-                onClick={() => {
-                  if (pinPhase === 2) { setPinPhase(1); setError(""); setPinCfm("") }
-                  else { setStep("info"); setError("") }
-                }}
+              <motion.button
+                type="submit"
+                className={scss.button}
+                disabled={loading || pinCfm.length < 4}
+                whileTap={{ scale: 0.97 }}
+                transition={springs.snappy}
               >
-                ← Назад
-              </button>
+                {loading ? <span className={scss.spinner} /> : "Зарегистрироваться"}
+              </motion.button>
             </motion.form>
           )}
 
