@@ -45,16 +45,14 @@ export function RegisterClient() {
     setError("")
     try {
       await axios.get(`/api/check-phone?phone=${encodeURIComponent(info.phone)}`)
-      setError("Этот номер уже зарегистрирован")
+      // 200 = номер свободен → идём к созданию PIN
+      setPin("")
+      setPinCfm("")
+      setScreen("pin-enter")
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response?.status
-      if (status === 409) {
-        setPin("")
-        setPinCfm("")
-        setScreen("pin-enter")
-      } else {
-        setError("Ошибка проверки. Попробуйте ещё раз.")
-      }
+      if (status === 409) setError("Этот номер уже зарегистрирован")
+      else setError("Ошибка проверки. Попробуйте ещё раз.")
     } finally {
       setLoading(false)
     }
