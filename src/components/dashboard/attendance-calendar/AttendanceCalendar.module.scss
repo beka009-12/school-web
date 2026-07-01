@@ -4,26 +4,111 @@
   gap: var(--space-3);
 }
 
-.heading {
-  font-size: 1rem;
+/* ── Header ───────────────────────────── */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.monthLabel {
+  display: block;
+  min-width: 110px;
+  text-align: center;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
+  text-transform: capitalize;
+  letter-spacing: -0.01em;
 }
+
+.navBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.12s, border-color 0.12s;
+
+  &:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+}
+
+.navDisabled {
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+/* ── Progress ─────────────────────────── */
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progressLabel {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+  width: 56px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--color-border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--color-accent);
+}
+
+/* ── Weekday labels ───────────────────── */
 
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  gap: 3px;
 }
 
 .weekday {
   text-align: center;
-  font-size: 0.6875rem;
+  font-size: 0.5625rem;
   font-weight: 600;
   color: var(--color-muted);
   text-transform: uppercase;
-  padding: var(--space-1) 0;
+  letter-spacing: 0.06em;
+  padding-bottom: 4px;
 }
+
+.weekdayWknd {
+  color: rgba(220, 38, 38, 0.6);
+}
+
+/* ── Grid ─────────────────────────────── */
 
 .grid {
   display: grid;
@@ -31,48 +116,85 @@
   gap: 3px;
 }
 
-.day,
-.dayEmpty {
+.cell,
+.cellEmpty {
   aspect-ratio: 1;
-  border-radius: var(--radius-sm);
+  min-height: 34px;
+  border-radius: 7px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-muted);
-  background: var(--color-surface);
+  position: relative;
+  overflow: hidden;
+  gap: 1px;
 }
 
-.dayEmpty {
+.cellEmpty {
   background: transparent;
+  border: none;
 }
 
-.dayToday {
-  border: 1.5px solid var(--color-accent);
-  color: var(--color-accent);
-  font-weight: 700;
+
+.dayNum {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1;
 }
 
-.dayOk {
-  background: #D1FAE5;
-  color: #065F46;
+.dayHours {
+  font-size: 0.4375rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
-.dayShort {
-  background: #FEF3C7;
-  color: #92400E;
+/* ── Status bar (bottom edge) ─────────── */
+
+.bar {
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  right: 15%;
+  height: 2.5px;
+  border-radius: 99px 99px 0 0;
 }
 
-.dayNoCheckout {
-  background: #FEE2E2;
-  color: #991B1B;
+.barOk          { background: #059669; }
+.barShort       { background: #D97706; }
+.barNoCheckout  { background: #DC2626; }
+.barOpen        { background: var(--color-accent); }
+
+/* ── Cell states ──────────────────────── */
+
+.cellToday {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+
+  .dayNum {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
 }
 
-.dayOpen {
-  background: #E0E7FF;
-  color: #3730A3;
+.cellFuture {
+  .dayNum { opacity: 0.25; }
 }
+
+.cellWknd {
+  background: rgba(220, 38, 38, 0.05);
+  border-color: rgba(220, 38, 38, 0.15);
+
+  .dayNum {
+    color: rgba(220, 38, 38, 0.7);
+    font-weight: 500;
+  }
+}
+
+/* ── Legend ───────────────────────────── */
 
 .legend {
   display: flex;
@@ -83,18 +205,19 @@
 .legendItem {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  font-size: 0.75rem;
+  gap: 5px;
+  font-size: 0.6875rem;
   color: var(--color-muted);
 }
 
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.dotOk { background: #059669; }
-.dotShort { background: #D97706; }
-.dotNoCheckout { background: #DC2626; }
+.dotOk          { background: #059669; }
+.dotShort       { background: #D97706; }
+.dotNoCheckout  { background: #DC2626; }
+.dotOpen        { background: var(--color-accent); }
