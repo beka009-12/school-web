@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { startOfWeek, addDays, format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
+import { startOfWeek, addDays } from "date-fns"
+import { format } from "date-fns-tz"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
@@ -23,16 +23,24 @@ export async function GET(request: Request) {
     if (!session.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
-    if (session.role !== "admin") {
+
+    // Check role from DB — session may be stale after role change
+    const caller = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { role: true },
+    })
+    if (caller?.role !== "admin") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
     const { searchParams } = new URL(request.url)
     const offset = parseInt(searchParams.get("offset") ?? "0", 10)
 
-    const now = toZonedTime(new Date(), SCHOOL_TZ)
-    const weekStart = addDays(startOfWeek(now, { weekStartsOn: 1 }), offset * 7)
-    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+    // Timezone-safe: get today string in Bishkek, build from UTC midnight
+    const todayStr  = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
+    const today     = new Date(`${todayStr}T00:00:00.000Z`)
+    const weekStart = addDays(startOfWeek(today, { weekStartsOn: 1 }), offset * 7)
+    const weekDays  = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
     const teachers = await prisma.user.findMany({
       where: { role: "teacher" },
@@ -54,9 +62,9 @@ export async function GET(request: Request) {
       let totalMinutes = 0
 
       weekDays.forEach((day) => {
-        const key = format(day, "yyyy-MM-dd")
+        const key = format(day, "yyyy-MM-dd", { timeZone: "UTC" })
         const rec = teacher.attendance.find(
-          (a) => format(a.date, "yyyy-MM-dd") === key
+          (a) => format(a.date, "yyyy-MM-dd", { timeZone: "UTC" }) === key
         )
         days[key] = rec?.workedMinutes ?? null
         totalMinutes += rec?.workedMinutes ?? 0
@@ -71,9 +79,9 @@ export async function GET(request: Request) {
     })
 
     return NextResponse.json({
-      weekStart: format(weekDays[0], "yyyy-MM-dd"),
-      weekEnd: format(weekDays[6], "yyyy-MM-dd"),
-      days: weekDays.map((d) => format(d, "yyyy-MM-dd")),
+      weekStart: format(weekDays[0], "yyyy-MM-dd", { timeZone: "UTC" }),
+      weekEnd:   format(weekDays[6], "yyyy-MM-dd", { timeZone: "UTC" }),
+      days:      weekDays.map((d) => format(d, "yyyy-MM-dd", { timeZone: "UTC" })),
       rows,
     })
   } catch (error) {

@@ -48,3 +48,62 @@
   font-size: 0.75rem;
   color: var(--color-muted);
 }
+
+/* ── Status badges ────────────────────── */
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.badgeFull {
+  background: rgba(5, 150, 105, 0.12);
+  color: #047857;
+}
+
+.badgeShort {
+  background: rgba(217, 119, 6, 0.14);
+  color: #B45309;
+}
+
+.badgeAbsent {
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+}
+
+.badgeMuted {
+  color: var(--color-muted);
+}
+
+/* ── Legend ───────────────────────────── */
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-1) 0;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.legendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legendFull   { background: rgba(5, 150, 105, 0.5); }
+.legendShort  { background: rgba(217, 119, 6, 0.55); }
+.legendAbsent { background: rgba(220, 38, 38, 0.5); }

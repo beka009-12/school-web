@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import { motion } from "motion/react"
 import { useGetAdminWeek } from "@/src/api/generated/endpoints/admin/admin"
 import { WeekTable } from "@/src/components/admin/week-table/WeekTable"
-import { CopyButton } from "@/src/components/admin/copy-button/CopyButton"
+import { ExcelButton } from "@/src/components/admin/excel-button/ExcelButton"
 import { Header } from "@/src/components/layout/header/Header"
 import { Skeleton } from "@/src/components/ui/skeleton/Skeleton"
 import { motionTokens, springs } from "@/src/lib/motion-tokens"
@@ -52,7 +52,7 @@ export function AdminClient() {
         ) : data ? (
           <>
             <WeekTable data={data} />
-            <CopyButton data={data} />
+            <ExcelButton data={data} />
           </>
         ) : null}
       </main>

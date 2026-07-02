@@ -1,7 +1,11 @@
 .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: var(--space-3) var(--space-5);
-  background: var(--color-text);
+  background: #047857;
   color: #fff;
+  border: none;
   border-radius: var(--radius-md);
   font-size: 0.875rem;
   font-weight: 600;
@@ -11,14 +15,10 @@
   align-self: flex-start;
 
   &:hover {
-    background: #1E293B;
+    background: #065F46;
   }
-}
 
-.copied {
-  background: var(--color-success);
-
-  &:hover {
-    background: var(--color-success);
+  svg {
+    flex-shrink: 0;
   }
 }

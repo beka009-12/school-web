@@ -4,47 +4,95 @@
   align-items: center;
   text-align: center;
   gap: var(--space-4);
-  padding: var(--space-4) 0;
 }
 
-.icon {
+/* ── Icon ─────────────────────── */
+
+.iconWrap {
   width: 64px;
   height: 64px;
   border-radius: 50%;
   background: var(--color-accent);
-  color: #fff;
-  font-size: 1.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 8px 24px rgba(55, 48, 163, 0.24);
 }
 
-.title {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--color-text);
+/* ── Duration block ───────────── */
+
+.durationBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
-.subtitle {
-  font-size: 0.9375rem;
+.durationLabel {
+  font-size: 0.8125rem;
   color: var(--color-muted);
-  max-width: 260px;
 }
+
+.duration {
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  em {
+    font-style: normal;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    letter-spacing: 0;
+    margin-left: 1px;
+  }
+}
+
+.since {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+/* ── Button ───────────────────── */
 
 .button {
-  margin-top: var(--space-2);
-  padding: var(--space-4) var(--space-8);
+  width: 100%;
+  padding: 15px var(--space-6);
   background: var(--color-accent);
   color: #fff;
   border-radius: var(--radius-md);
   font-size: 1rem;
   font-weight: 600;
   font-family: var(--font-sans);
-  width: 100%;
   cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: var(--space-2);
+  box-shadow: 0 4px 16px rgba(55, 48, 163, 0.18);
+  transition: background 0.15s;
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  &:hover  { background: var(--color-accent-hover); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+/* ── Spinner ──────────────────── */
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

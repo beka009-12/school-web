@@ -10,13 +10,23 @@
     "close": "Закрыть"
   },
   "modals": {
+    "login": {
+      "title": "Вход",
+      "phone": "Номер телефона",
+      "submit": "Войти",
+      "noAccount": "Нет аккаунта?",
+      "toRegister": "Зарегистрироваться",
+      "notFound": "Аккаунт не найден. Проверьте номер."
+    },
     "registration": {
       "title": "Регистрация",
       "phone": "Номер телефона",
       "firstName": "Имя",
       "lastName": "Фамилия",
       "submit": "Зарегистрироваться",
-      "phonePlaceholder": "+996 700 000000"
+      "phonePlaceholder": "+996 700 000000",
+      "haveAccount": "Уже есть аккаунт?",
+      "toLogin": "Войти"
     },
     "checkIn": {
       "title": "Я пришёл",

@@ -10,13 +10,23 @@
     "close": "Жабуу"
   },
   "modals": {
+    "login": {
+      "title": "Кирүү",
+      "phone": "Телефон номери",
+      "submit": "Кирүү",
+      "noAccount": "Аккаунт жокпу?",
+      "toRegister": "Катталуу",
+      "notFound": "Аккаунт табылган жок. Номерди текшериңиз."
+    },
     "registration": {
       "title": "Каттоо",
       "phone": "Телефон номери",
       "firstName": "Аты",
       "lastName": "Фамилиясы",
       "submit": "Катталуу",
-      "phonePlaceholder": "+996 700 000000"
+      "phonePlaceholder": "+996 700 000000",
+      "haveAccount": "Аккаунт барбы?",
+      "toLogin": "Кирүү"
     },
     "checkIn": {
       "title": "Мен келдим",

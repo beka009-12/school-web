@@ -1,61 +1,74 @@
-"use client"
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { motion, AnimatePresence } from "motion/react"
-import axios from "axios"
-import { PinInput } from "@/src/components/ui/pin-input/PinInput"
-import { springs } from "@/src/lib/motion-tokens"
-import scss from "./page.module.scss"
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
+import axios from "axios";
+import { PinInput } from "@/src/components/ui/pin-input/PinInput";
+import { springs } from "@/src/lib/motion-tokens";
+import scss from "./page.module.scss";
 
 export function LoginClient() {
-  const router = useRouter()
+  const router = useRouter();
 
-  const [step,    setStep]    = useState<"phone" | "pin">("phone")
-  const [phone,   setPhone]   = useState("")
-  const [pin,     setPin]     = useState("")
-  const [error,   setError]   = useState("")
-  const [loading, setLoading] = useState(false)
+  const [step, setStep] = useState<"phone" | "pin">("phone");
+  const [phone, setPhone] = useState("");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const {} = useState(false);
+  const [] = useState(false);
 
   const goToPin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!phone) { setError("Введите номер телефона"); return }
-    setLoading(true)
-    setError("")
+    e.preventDefault();
+    if (!phone) {
+      setError("Введите номер телефона");
+      return;
+    }
+    setLoading(true);
+    setError("");
     try {
       // 409 = phone exists in DB → can proceed to PIN
       // 200 = phone not found → not registered
-      await axios.get(`/api/check-phone?phone=${encodeURIComponent(phone)}`)
-      setError("Аккаунт не найден. Сначала зарегистрируйтесь.")
+      await axios.get(`/api/check-phone?phone=${encodeURIComponent(phone)}`);
+      setError("Аккаунт не найден. Сначала зарегистрируйтесь.");
     } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } }).response?.status
+      const status = (err as { response?: { status?: number } }).response
+        ?.status;
       if (status === 409) {
-        setPin("")
-        setStep("pin")
+        setPin("");
+        setStep("pin");
       } else {
-        setError("Ошибка проверки. Попробуйте ещё раз.")
+        setError("Ошибка проверки. Попробуйте ещё раз.");
       }
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (pin.length < 4) { setError("Введите 4-значный PIN"); return }
-    setLoading(true)
-    setError("")
-    try {
-      const { data } = await axios.post<{ role: string }>("/api/login", { phone, pin })
-      router.push(data.role === "admin" ? "/admin" : "/")
-      router.refresh()
-    } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } }).response?.status
-      if (status === 401) setError("Неверный PIN-код.")
-      else setError("Ошибка. Попробуйте ещё раз.")
-    } finally {
-      setLoading(false)
+    e.preventDefault();
+    if (pin.length < 4) {
+      setError("Введите 4-значный PIN");
+      return;
     }
-  }
+    setLoading(true);
+    setError("");
+    try {
+      const { data } = await axios.post<{ role: string }>("/api/login", {
+        phone,
+        pin,
+      });
+      router.push(data.role === "admin" ? "/admin" : "/");
+      router.refresh();
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } }).response
+        ?.status;
+      if (status === 401) setError("Неверный PIN-код.");
+      else setError("Ошибка. Попробуйте ещё раз.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className={scss.page}>
@@ -67,7 +80,6 @@ export function LoginClient() {
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
-
           {step === "phone" && (
             <motion.form
               key="phone"
@@ -115,7 +127,12 @@ export function LoginClient() {
               className={scss.form}
               onSubmit={submit}
             >
-              <PinInput value={pin} onChange={setPin} label="PIN-код" error={error} />
+              <PinInput
+                value={pin}
+                onChange={setPin}
+                label="PIN-код"
+                error={error}
+              />
 
               <motion.button
                 type="submit"
@@ -130,13 +147,15 @@ export function LoginClient() {
               <button
                 type="button"
                 className={scss.backBtn}
-                onClick={() => { setStep("phone"); setError("") }}
+                onClick={() => {
+                  setStep("phone");
+                  setError("");
+                }}
               >
                 ← Назад
               </button>
             </motion.form>
           )}
-
         </AnimatePresence>
 
         <p className={scss.switchRow}>
@@ -147,5 +166,5 @@ export function LoginClient() {
         </p>
       </div>
     </div>
-  )
+  );
 }

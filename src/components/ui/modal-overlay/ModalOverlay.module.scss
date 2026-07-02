@@ -1,27 +1,42 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-overlay);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 100;
-  padding: var(--space-4);
 
   @media (min-width: 480px) {
     align-items: center;
+    padding: var(--space-4);
   }
 }
 
 .panel {
   background: var(--color-bg);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: var(--space-8) var(--space-6);
+  border-radius: 24px 24px 0 0;
+  padding: var(--space-2) var(--space-6) var(--space-8);
   width: 100%;
   max-width: 420px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 -4px 40px rgba(0, 0, 0, 0.14);
 
   @media (min-width: 480px) {
-    border-radius: var(--radius-lg);
+    border-radius: 20px;
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--color-border);
+  margin: 0 auto var(--space-5);
+
+  @media (min-width: 480px) {
+    display: none;
   }
 }

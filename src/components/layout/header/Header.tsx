@@ -1,30 +1,58 @@
 "use client"
+import { useEffect, useRef, useState } from "react"
 import { useTranslations, useLocale } from "next-intl"
-import { motion } from "motion/react"
-import { motionTokens, springs } from "@/src/lib/motion-tokens"
 import scss from "./Header.module.scss"
 
-export function Header() {
-  const t = useTranslations("common")
-  const locale = useLocale()
+const LOCALES = [
+  { code: "ru", label: "РУ" },
+  { code: "ky", label: "КЫ" },
+]
 
-  const switchLocale = () => {
-    const next = locale === "ru" ? "ky" : "ru"
-    document.cookie = `NEXT_LOCALE=${next};path=/;max-age=31536000`
+interface HeaderProps {
+  heroRef?: React.RefObject<HTMLDivElement | null>
+}
+
+export function Header({ heroRef }: HeaderProps) {
+  const t      = useTranslations("common")
+  const locale = useLocale()
+  // When no heroRef provided (admin page), header is always visible
+  const [visible, setVisible] = useState(!heroRef)
+
+  useEffect(() => {
+    if (!heroRef) return
+    const el = heroRef.current
+    if (!el) return
+
+    const obs = new IntersectionObserver(
+      ([entry]) => setVisible(!entry.isIntersecting),
+      { threshold: 0, rootMargin: "0px" },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [heroRef])
+
+  const switchLocale = (code: string) => {
+    if (code === locale) return
+    document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000`
     window.location.reload()
   }
 
   return (
-    <header className={scss.header}>
-      <span className={scss.brand}>{t("appName")}</span>
-      <motion.button
-        className={scss.langBtn}
-        onClick={switchLocale}
-        whileTap={{ scale: motionTokens.scale.press }}
-        transition={springs.snappy}
-      >
-        {locale === "ru" ? t("ky") : t("ru")}
-      </motion.button>
+    <header className={`${scss.header} ${visible ? scss.visible : ""}`}>
+      <div className={scss.inner}>
+        <span className={scss.brand}>{t("appName")}</span>
+        <div className={scss.lang}>
+          {LOCALES.map(({ code, label }) => (
+            <button
+              key={code}
+              className={`${scss.langBtn} ${locale === code ? scss.langActive : ""}`}
+              onClick={() => switchLocale(code)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
     </header>
   )
 }

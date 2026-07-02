@@ -1,17 +1,13 @@
-import { toZonedTime } from "date-fns-tz"
-import { startOfDay, endOfDay } from "date-fns"
+import { format } from "date-fns-tz"
 
 export const SCHOOL_TZ = "Asia/Bishkek"
 
 export function getTodayRange() {
-  const now = new Date()
-  const zonedNow = toZonedTime(now, SCHOOL_TZ)
-  const dayStart = startOfDay(zonedNow)
-  const dayEnd = endOfDay(zonedNow)
-
+  const todayStr = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
+  const date = new Date(`${todayStr}T00:00:00.000Z`)
   return {
-    date: dayStart,
-    gte: dayStart,
-    lte: dayEnd,
+    date,
+    gte: date,
+    lte: new Date(`${todayStr}T23:59:59.999Z`),
   }
 }

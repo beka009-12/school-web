@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { subDays, startOfWeek, addDays, format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
+import { subDays, startOfWeek, addDays } from "date-fns"
+import { format } from "date-fns-tz"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
@@ -20,7 +20,8 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const now = toZonedTime(new Date(), SCHOOL_TZ)
+    const todayStr = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
+    const now = new Date(`${todayStr}T00:00:00.000Z`)
     const thirtyDaysAgo = subDays(now, 30)
     const weekStart = startOfWeek(now, { weekStartsOn: 1 })
 
@@ -34,7 +35,7 @@ export async function GET() {
 
     // Calendar: last 30 days with status
     const calendar = records.map((r) => ({
-      date: format(r.date, "yyyy-MM-dd"),
+      date: format(r.date, "yyyy-MM-dd", { timeZone: "UTC" }),
       status: r.status,
       workedMinutes: r.workedMinutes,
     }))
@@ -42,11 +43,11 @@ export async function GET() {
     // Weekly chart: current week Mon–Sun
     const weekDays = Array.from({ length: 7 }, (_, i) => {
       const day = addDays(weekStart, i)
-      return format(day, "yyyy-MM-dd")
+      return format(day, "yyyy-MM-dd", { timeZone: "UTC" })
     })
 
     const weekChart = weekDays.map((day) => {
-      const rec = records.find((r) => format(r.date, "yyyy-MM-dd") === day)
+      const rec = records.find((r) => format(r.date, "yyyy-MM-dd", { timeZone: "UTC" }) === day)
       return {
         day,
         minutes: rec?.workedMinutes ?? 0,
@@ -61,8 +62,9 @@ export async function GET() {
     const checkInTimes = records
       .filter((r) => r.checkInAt)
       .map((r) => {
-        const d = toZonedTime(r.checkInAt!, SCHOOL_TZ)
-        return d.getHours() * 60 + d.getMinutes()
+        const h = parseInt(format(r.checkInAt!, "HH", { timeZone: SCHOOL_TZ }))
+        const m = parseInt(format(r.checkInAt!, "mm", { timeZone: SCHOOL_TZ }))
+        return h * 60 + m
       })
 
     const avgArrivalMinutes =
