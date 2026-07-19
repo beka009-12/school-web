@@ -8,6 +8,9 @@ import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 interface AttendanceRecord {
   date: Date
   workedMinutes: number | null
+  checkInAt: Date | null
+  checkOutAt: Date | null
+  geoStatus: string | null
 }
 
 interface TeacherWithAttendance {
@@ -59,6 +62,9 @@ export async function GET(request: Request) {
 
     const rows = teachers.map((teacher: TeacherWithAttendance) => {
       const days: Record<string, number | null> = {}
+      const openDays: string[] = []
+      const farDays: string[] = []
+      const noGeoDays: string[] = []
       let totalMinutes = 0
 
       weekDays.forEach((day) => {
@@ -68,12 +74,18 @@ export async function GET(request: Request) {
         )
         days[key] = rec?.workedMinutes ?? null
         totalMinutes += rec?.workedMinutes ?? 0
+        if (rec?.checkInAt && !rec.checkOutAt) openDays.push(key)
+        if (rec?.geoStatus === "far") farDays.push(key)
+        if (rec?.geoStatus === "no_geo") noGeoDays.push(key)
       })
 
       return {
         id: teacher.id,
         name: `${teacher.lastName} ${teacher.firstName}`,
         days,
+        openDays,
+        farDays,
+        noGeoDays,
         totalMinutes,
       }
     })

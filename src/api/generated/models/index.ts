@@ -11,6 +11,7 @@ export * from './adminWeekRowDays';
 export * from './attendanceRecord';
 export * from './attendanceRecordResponse';
 export * from './calendarDay';
+export * from './checkInRequest';
 export * from './getAdminWeekParams';
 export * from './loginRequest';
 export * from './registerRequest';

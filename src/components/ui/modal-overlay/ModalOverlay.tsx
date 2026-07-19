@@ -41,7 +41,6 @@ export function ModalOverlay({ onClose, children }: ModalOverlayProps) {
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={scss.handle} />
         {children}
       </motion.div>
     </motion.div>

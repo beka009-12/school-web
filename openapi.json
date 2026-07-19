@@ -1,16 +1,23 @@
 {
   "openapi": "3.0.0",
-  "info": { "title": "School Attendance API", "version": "1.0.0" },
+  "info": {
+    "title": "School Attendance API",
+    "version": "1.0.0"
+  },
   "paths": {
     "/api/register": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "operationId": "register",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
             }
           }
         },
@@ -19,7 +26,9 @@
             "description": "Created",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
               }
             }
           }
@@ -28,13 +37,17 @@
     },
     "/api/login": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "operationId": "login",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
             }
           }
         },
@@ -43,7 +56,9 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
               }
             }
           }
@@ -52,14 +67,18 @@
     },
     "/api/attendance/today": {
       "get": {
-        "tags": ["attendance"],
+        "tags": [
+          "attendance"
+        ],
         "operationId": "getAttendanceToday",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/TodayResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/TodayResponse"
+                }
               }
             }
           }
@@ -68,14 +87,28 @@
     },
     "/api/attendance/check-in": {
       "post": {
-        "tags": ["attendance"],
+        "tags": [
+          "attendance"
+        ],
         "operationId": "checkIn",
         "responses": {
           "201": {
             "description": "Created",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AttendanceRecordResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceRecordResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInRequest"
               }
             }
           }
@@ -84,14 +117,18 @@
     },
     "/api/attendance/check-out": {
       "post": {
-        "tags": ["attendance"],
+        "tags": [
+          "attendance"
+        ],
         "operationId": "checkOut",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AttendanceRecordResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceRecordResponse"
+                }
               }
             }
           }
@@ -100,14 +137,18 @@
     },
     "/api/stats": {
       "get": {
-        "tags": ["stats"],
+        "tags": [
+          "stats"
+        ],
         "operationId": "getStats",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/StatsResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                }
               }
             }
           }
@@ -116,13 +157,18 @@
     },
     "/api/admin/week": {
       "get": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "operationId": "getAdminWeek",
         "parameters": [
           {
             "name": "offset",
             "in": "query",
-            "schema": { "type": "integer", "default": 0 }
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
           }
         ],
         "responses": {
@@ -130,7 +176,9 @@
             "description": "OK",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AdminWeekResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWeekResponse"
+                }
               }
             }
           }
@@ -142,39 +190,78 @@
     "schemas": {
       "RegisterRequest": {
         "type": "object",
-        "required": ["phone", "firstName", "lastName"],
+        "required": [
+          "phone",
+          "firstName",
+          "lastName"
+        ],
         "properties": {
-          "phone": { "type": "string" },
-          "firstName": { "type": "string" },
-          "lastName": { "type": "string" }
+          "phone": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
         }
       },
       "LoginRequest": {
         "type": "object",
-        "required": ["phone"],
+        "required": [
+          "phone"
+        ],
         "properties": {
-          "phone": { "type": "string" }
+          "phone": {
+            "type": "string"
+          }
         }
       },
       "UserResponse": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "firstName": { "type": "string" },
-          "lastName": { "type": "string" },
-          "role": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
         }
       },
       "AttendanceRecord": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "userId": { "type": "string" },
-          "date": { "type": "string" },
-          "checkInAt": { "type": "string", "nullable": true },
-          "checkOutAt": { "type": "string", "nullable": true },
-          "workedMinutes": { "type": "integer", "nullable": true },
-          "status": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "checkInAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkOutAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "workedMinutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          }
         }
       },
       "TodayResponse": {
@@ -182,29 +269,53 @@
         "properties": {
           "record": {
             "nullable": true,
-            "allOf": [{ "$ref": "#/components/schemas/AttendanceRecord" }]
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceRecord"
+              }
+            ]
+          },
+          "isWorkingDay": {
+            "type": "boolean"
+          },
+          "holidayName": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
       "AttendanceRecordResponse": {
         "type": "object",
         "properties": {
-          "record": { "$ref": "#/components/schemas/AttendanceRecord" }
+          "record": {
+            "$ref": "#/components/schemas/AttendanceRecord"
+          }
         }
       },
       "CalendarDay": {
         "type": "object",
         "properties": {
-          "date": { "type": "string" },
-          "status": { "type": "string" },
-          "workedMinutes": { "type": "integer", "nullable": true }
+          "date": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "workedMinutes": {
+            "type": "integer",
+            "nullable": true
+          }
         }
       },
       "WeekDay": {
         "type": "object",
         "properties": {
-          "day": { "type": "string" },
-          "minutes": { "type": "integer" }
+          "day": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer"
+          }
         }
       },
       "StatsResponse": {
@@ -212,20 +323,35 @@
         "properties": {
           "calendar": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CalendarDay" }
+            "items": {
+              "$ref": "#/components/schemas/CalendarDay"
+            }
           },
           "weekChart": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/WeekDay" }
+            "items": {
+              "$ref": "#/components/schemas/WeekDay"
+            }
           },
           "stats": {
             "type": "object",
             "properties": {
-              "presentDays": { "type": "integer" },
-              "totalMinutes": { "type": "integer" },
-              "shortDays": { "type": "integer" },
-              "avgArrivalMinutes": { "type": "integer", "nullable": true },
-              "streak": { "type": "integer" }
+              "presentDays": {
+                "type": "integer"
+              },
+              "totalMinutes": {
+                "type": "integer"
+              },
+              "shortDays": {
+                "type": "integer"
+              },
+              "avgArrivalMinutes": {
+                "type": "integer",
+                "nullable": true
+              },
+              "streak": {
+                "type": "integer"
+              }
             }
           }
         }
@@ -233,24 +359,78 @@
       "AdminWeekRow": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
           "days": {
             "type": "object",
-            "additionalProperties": { "type": "integer", "nullable": true }
+            "additionalProperties": {
+              "type": "integer",
+              "nullable": true
+            }
           },
-          "totalMinutes": { "type": "integer" }
+          "totalMinutes": {
+            "type": "integer"
+          },
+          "openDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Дни (yyyy-MM-dd), где учитель сейчас в школе: есть приход, нет ухода"
+          },
+          "farDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "noGeoDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       },
       "AdminWeekResponse": {
         "type": "object",
         "properties": {
-          "weekStart": { "type": "string" },
-          "weekEnd": { "type": "string" },
-          "days": { "type": "array", "items": { "type": "string" } },
+          "weekStart": {
+            "type": "string"
+          },
+          "weekEnd": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/AdminWeekRow" }
+            "items": {
+              "$ref": "#/components/schemas/AdminWeekRow"
+            }
+          }
+        }
+      },
+      "CheckInRequest": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "accuracy": {
+            "type": "number"
           }
         }
       }

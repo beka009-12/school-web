@@ -1,49 +1,83 @@
 "use client"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
-import { motion } from "motion/react"
+import { parseISO, format, isSameMonth } from "date-fns"
+import { ru } from "date-fns/locale"
 import { useGetAdminWeek } from "@/src/api/generated/endpoints/admin/admin"
+import { useMe } from "@/src/api/use-me"
 import { WeekTable } from "@/src/components/admin/week-table/WeekTable"
+import { WeekList } from "@/src/components/admin/week-list/WeekList"
 import { ExcelButton } from "@/src/components/admin/excel-button/ExcelButton"
-import { Header } from "@/src/components/layout/header/Header"
 import { Skeleton } from "@/src/components/ui/skeleton/Skeleton"
-import { motionTokens, springs } from "@/src/lib/motion-tokens"
 import scss from "./page.module.scss"
+
+function weekLabel(start?: string, end?: string): string {
+  if (!start || !end) return ""
+  const s = parseISO(start)
+  const e = parseISO(end)
+  return isSameMonth(s, e)
+    ? `${format(s, "d")} — ${format(e, "d MMMM", { locale: ru })}`
+    : `${format(s, "d MMM", { locale: ru })} — ${format(e, "d MMM", { locale: ru })}`
+}
 
 export function AdminClient() {
   const t = useTranslations("admin")
   const [offset, setOffset] = useState(0)
   const { data, isLoading } = useGetAdminWeek({ offset })
+  const { data: meData } = useMe()
+
+  const user = meData?.user
+  const initials = user
+    ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    : "—"
 
   return (
     <div className={scss.page}>
-      <Header />
+      {/* ── Topbar ── */}
+      <div className={scss.topbar}>
+        <span className={scss.logoSquare} />
+        <span className={scss.brand}>Мектеп</span>
+        <span className={scss.school}>{t("school")}</span>
+        <div className={scss.tbRight}>
+          {user && (
+            <span className={scss.userInfo}>
+              {user.firstName} {user.lastName} · {t("role")}
+            </span>
+          )}
+          <div className={scss.avatar}>{initials}</div>
+        </div>
+      </div>
+
       <main className={scss.main}>
+        {/* ── Week switcher + export ── */}
         <div className={scss.toolbar}>
-          <h1 className={scss.title}>{t("title")}</h1>
           <div className={scss.weekNav}>
-            <motion.button
+            <button
               className={scss.navBtn}
               onClick={() => setOffset((o) => o - 1)}
-              whileTap={{ scale: motionTokens.scale.press }}
-              transition={springs.snappy}
+              aria-label={t("prevWeek")}
             >
-              {t("prevWeek")}
-            </motion.button>
+              ‹
+            </button>
             <span className={scss.weekLabel}>
-              {data
-                ? `${data.weekStart ?? ""} – ${data.weekEnd ?? ""}`
-                : t("week")}
+              {data ? weekLabel(data.weekStart, data.weekEnd) : t("week")}
             </span>
-            <motion.button
+            <button
               className={scss.navBtn}
               onClick={() => setOffset((o) => o + 1)}
               disabled={offset >= 0}
-              whileTap={{ scale: motionTokens.scale.press }}
-              transition={springs.snappy}
+              aria-label={t("nextWeek")}
             >
-              {t("nextWeek")}
-            </motion.button>
+              ›
+            </button>
+          </div>
+
+          {offset === 0 && (
+            <span className={scss.currentChip}>{t("currentWeek")}</span>
+          )}
+
+          <div className={scss.actions}>
+            {data && <ExcelButton data={data} />}
           </div>
         </div>
 
@@ -52,7 +86,21 @@ export function AdminClient() {
         ) : data ? (
           <>
             <WeekTable data={data} />
-            <ExcelButton data={data} />
+            <WeekList data={data} />
+
+            {/* ── Legend ── */}
+            <div className={scss.legend}>
+              <span className={scss.legendItem}>
+                <span className={scss.pulseDot} />
+                {t("legendInSchool")}
+              </span>
+              <span className={scss.legendItem}>
+                <span className={scss.shortBox} />
+                {t("legendShort")}
+              </span>
+              <span className={scss.legendItem}>{t("legendNone")}</span>
+              <span className={scss.legendNote}>{t("excelNote")}</span>
+            </div>
           </>
         ) : null}
       </main>

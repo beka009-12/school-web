@@ -6,31 +6,62 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table"
 import { useTranslations } from "next-intl"
-import { format, parseISO, getDay } from "date-fns"
+import { format, parseISO } from "date-fns"
+import { ru } from "date-fns/locale"
 import scss from "./WeekTable.module.scss"
 
-const FULL_DAY_MINUTES = 8 * 60
+const MIN_WORK_MINUTES = 360 // порог полного дня, как на сервере
 
-function isWeekendDay(dayKey: string): boolean {
-  const d = getDay(parseISO(dayKey))
-  return d === 0 || d === 6
+/** Палитра аватаров из прототипа: [фон, текст], циклично по строкам */
+export const AVATAR_PALETTE: [string, string][] = [
+  ["#16180F", "#0DBE63"],
+  ["#DCF5E7", "#0A6E3C"],
+  ["#FBF3E2", "#8A5A12"],
+  ["#EDEBE4", "#16180F"],
+]
+
+export function fmtH(minutes: number): string {
+  return (Math.round((minutes / 60) * 10) / 10).toFixed(1).replace(".", ",")
 }
 
-/** Бейдж со статусом дня: зелёный (полный), жёлтый (ушёл рано), красный (не пришёл) */
-function DayCell({ minutes, weekend }: { minutes: number | null | undefined; weekend: boolean }) {
-  if (minutes == null) {
-    // Не пришёл. В выходной — нейтрально, в будний — красный
-    if (weekend) return <span className={scss.badgeMuted}>—</span>
-    return <span className={`${scss.badge} ${scss.badgeAbsent}`}>Нет</span>
-  }
-  const cls = minutes < FULL_DAY_MINUTES ? scss.badgeShort : scss.badgeFull
-  return <span className={`${scss.badge} ${cls}`}>{fmtMinutes(minutes)}</span>
+export function initialsOf(name: string): string {
+  return name.split(" ").map((p) => p[0] ?? "").join("").slice(0, 2).toUpperCase()
+}
+
+function DayCell({ minutes, open, far, noGeo, label, farTitle, noGeoTitle }: {
+  minutes: number | null | undefined
+  open: boolean
+  far: boolean
+  noGeo: boolean
+  label: string
+  farTitle: string
+  noGeoTitle: string
+}) {
+  const chip = open
+    ? <span className={`${scss.chip} ${scss.chipOpen}`}>{label}</span>
+    : minutes == null
+      ? <span className={scss.chipNone}>—</span>
+      : minutes < MIN_WORK_MINUTES
+        ? <span className={`${scss.chip} ${scss.chipShort}`}>{fmtH(minutes)}</span>
+        : <span className={scss.chipFull}>{fmtH(minutes)}</span>
+
+  if (!far && !noGeo) return chip
+  return (
+    <span className={scss.cellWrap}>
+      {chip}
+      {far && <span className={scss.geoFar} title={farTitle}>📍</span>}
+      {noGeo && !far && <span className={scss.geoNone} title={noGeoTitle}>◌</span>}
+    </span>
+  )
 }
 
 interface WeekRow {
   id?: string
   name?: string
   days?: Record<string, number | null>
+  openDays?: string[]
+  farDays?: string[]
+  noGeoDays?: string[]
   totalMinutes?: number
 }
 
@@ -45,45 +76,53 @@ interface WeekTableProps {
   data: WeekTableData
 }
 
-function fmtMinutes(minutes: number | null | undefined): string {
-  if (minutes == null) return "—"
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m > 0 ? `${h}ч ${m}м` : `${h}ч`
-}
-
 export function WeekTable({ data }: WeekTableProps) {
   const t = useTranslations("admin")
   const days = data.days ?? []
   const rows = data.rows ?? []
+  const todayKey = format(new Date(), "yyyy-MM-dd")
 
   const columns: ColumnDef<WeekRow>[] = [
     {
       id: "name",
       header: t("teacher"),
-      cell: ({ row }) => row.original.name ?? "—",
+      cell: ({ row }) => {
+        const name = row.original.name ?? "—"
+        const [bg, fg] = AVATAR_PALETTE[row.index % AVATAR_PALETTE.length]
+        return (
+          <span className={scss.nameCell}>
+            <span className={scss.rowAvatar} style={{ background: bg, color: fg }}>
+              {initialsOf(name)}
+            </span>
+            <span className={scss.rowName}>{name}</span>
+          </span>
+        )
+      },
     },
     ...days.map((day) => ({
       id: day,
       header: () => (
-        <span>
-          <span className={scss.dayLabel}>
-            {format(parseISO(day), "EEE")}
-          </span>
-          <span className={scss.dayDate}>
-            {format(parseISO(day), "d")}
-          </span>
+        <span className={day === todayKey ? scss.dayHeadToday : scss.dayHead}>
+          {format(parseISO(day), "EEEEEE d", { locale: ru })}
         </span>
       ),
       cell: ({ row }: { row: { original: WeekRow } }) => (
-        <DayCell minutes={row.original.days?.[day]} weekend={isWeekendDay(day)} />
+        <DayCell
+          minutes={row.original.days?.[day]}
+          open={row.original.openDays?.includes(day) ?? false}
+          far={row.original.farDays?.includes(day) ?? false}
+          noGeo={row.original.noGeoDays?.includes(day) ?? false}
+          label={t("inSchool")}
+          farTitle={t("geoFar")}
+          noGeoTitle={t("geoNone")}
+        />
       ),
     })),
     {
       id: "total",
       header: t("total"),
       cell: ({ row }) => (
-        <span className={scss.badge}>{fmtMinutes(row.original.totalMinutes)}</span>
+        <span className={scss.total}>{fmtH(row.original.totalMinutes ?? 0)}</span>
       ),
     },
   ]
@@ -95,48 +134,41 @@ export function WeekTable({ data }: WeekTableProps) {
   })
 
   return (
-    <div>
-      <div className={scss.wrapper}>
-        <table className={scss.table}>
-          <thead>
-            {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id}>
-                {hg.headers.map((h) => (
-                  <th key={h.id} className={scss.th}>
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className={scss.tr}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className={scss.td}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className={scss.legend}>
-        <span className={scss.legendItem}>
-          <span className={`${scss.legendDot} ${scss.legendFull}`} />
-          Полный день (8ч+)
-        </span>
-        <span className={scss.legendItem}>
-          <span className={`${scss.legendDot} ${scss.legendShort}`} />
-          Ушёл раньше
-        </span>
-        <span className={scss.legendItem}>
-          <span className={`${scss.legendDot} ${scss.legendAbsent}`} />
-          Не пришёл
-        </span>
-      </div>
+    <div className={scss.wrapper}>
+      <table className={scss.table}>
+        <thead>
+          {table.getHeaderGroups().map((hg) => (
+            <tr key={hg.id}>
+              {hg.headers.map((h, i) => (
+                <th
+                  key={h.id}
+                  className={`${scss.th} ${i === 0 ? scss.thName : ""} ${
+                    h.id === "total" ? scss.thTotal : ""
+                  }`}
+                >
+                  {flexRender(h.column.columnDef.header, h.getContext())}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        <tbody>
+          {table.getRowModel().rows.map((row) => (
+            <tr key={row.id} className={scss.tr}>
+              {row.getVisibleCells().map((cell, i) => (
+                <td
+                  key={cell.id}
+                  className={`${scss.td} ${i === 0 ? scss.tdName : ""} ${
+                    cell.column.id === "total" ? scss.tdTotal : ""
+                  }`}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

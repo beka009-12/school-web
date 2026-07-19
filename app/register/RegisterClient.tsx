@@ -4,6 +4,11 @@ import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
 import axios from "axios"
 import { PinInput } from "@/src/components/ui/pin-input/PinInput"
+import {
+  PhoneInput,
+  normalizePhone,
+  isPhoneComplete,
+} from "@/src/components/ui/phone-input/PhoneInput"
 import { springs } from "@/src/lib/motion-tokens"
 import scss from "./page.module.scss"
 
@@ -41,10 +46,14 @@ export function RegisterClient() {
       setError("Заполните все поля")
       return
     }
+    if (!isPhoneComplete(info.phone)) {
+      setError("Введите номер полностью")
+      return
+    }
     setLoading(true)
     setError("")
     try {
-      await axios.get(`/api/check-phone?phone=${encodeURIComponent(info.phone)}`)
+      await axios.get(`/api/check-phone?phone=${encodeURIComponent(normalizePhone(info.phone))}`)
       // 200 = номер свободен → идём к созданию PIN
       setPin("")
       setPinCfm("")
@@ -65,7 +74,7 @@ export function RegisterClient() {
     setLoading(true)
     setError("")
     try {
-      await axios.post("/api/register", { ...info, pin })
+      await axios.post("/api/register", { ...info, phone: normalizePhone(info.phone), pin })
       router.push("/")
       router.refresh()
     } catch (err: unknown) {
@@ -121,20 +130,29 @@ export function RegisterClient() {
               className={scss.form}
               onSubmit={goToPin}
             >
-              <p className={scss.formTitle}>Регистрация</p>
+              <p className={scss.formTitle}>Давайте знакомиться</p>
+              <p className={scss.formSubtitle}>Один раз — телефон запомнит вас и больше не спросит.</p>
 
-              {(["phone", "firstName", "lastName"] as const).map((field) => (
+              <div className={scss.field}>
+                <label className={scss.label}>Номер телефона</label>
+                <PhoneInput
+                  className={scss.input}
+                  value={info.phone}
+                  onChange={(phone) => setInfo((s) => ({ ...s, phone }))}
+                />
+              </div>
+
+              {(["firstName", "lastName"] as const).map((field) => (
                 <div key={field} className={scss.field}>
                   <label className={scss.label}>
-                    {{ phone: "Номер телефона", firstName: "Имя", lastName: "Фамилия" }[field]}
+                    {{ firstName: "Имя", lastName: "Фамилия" }[field]}
                   </label>
                   <input
                     className={scss.input}
-                    type={field === "phone" ? "tel" : "text"}
-                    placeholder={field === "phone" ? "+996 700 000000" : ""}
+                    type="text"
                     value={info[field]}
                     onChange={(e) => setInfo((s) => ({ ...s, [field]: e.target.value }))}
-                    autoComplete={field === "phone" ? "tel" : field}
+                    autoComplete={field}
                   />
                 </div>
               ))}

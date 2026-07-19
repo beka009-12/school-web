@@ -1,11 +1,8 @@
 "use client"
-import { useLocale } from "next-intl"
-import { formatInTimeZone } from "date-fns-tz"
+import { useLocale, useTranslations } from "next-intl"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { useMe } from "@/src/api/use-me"
-import { useGetAttendanceToday } from "@/src/api/generated/endpoints/attendance/attendance"
-import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 import scss from "./ProfileHero.module.scss"
 
 const LOCALES = [
@@ -14,34 +11,23 @@ const LOCALES = [
 ]
 
 export function ProfileHero() {
-  const locale     = useLocale()
-  const { data: meData }    = useMe()
-  const { data: todayData } = useGetAttendanceToday()
+  const t      = useTranslations("dashboard")
+  const locale = useLocale()
+  const { data: meData } = useMe()
 
   const user = meData?.user
-  const rec  = todayData?.record
 
   const initials = user
     ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
     : "—"
 
-  const today     = new Date()
-  const dateLabel = format(today, "EEEE, d MMMM yyyy", { locale: ru })
+  const hour = new Date().getHours()
+  const greeting =
+    hour < 12 ? t("greetingMorning") :
+    hour < 17 ? t("greetingDay") :
+    t("greetingEvening")
 
-  let statusLabel = ""
-  let statusKind: "in" | "done" | "none" = "none"
-
-  if (rec?.checkInAt && rec?.checkOutAt) {
-    const mins = rec.workedMinutes ?? 0
-    const h    = Math.floor(mins / 60)
-    const m    = mins % 60
-    statusLabel = `День завершён · ${h}ч ${m}м`
-    statusKind  = "done"
-  } else if (rec?.checkInAt) {
-    const time  = formatInTimeZone(new Date(rec.checkInAt as string), SCHOOL_TZ, "HH:mm")
-    statusLabel = `Пришёл в ${time}`
-    statusKind  = "in"
-  }
+  const dateLabel = format(new Date(), "EEEE, d MMMM", { locale: ru })
 
   const switchLocale = (code: string) => {
     if (code === locale) return
@@ -52,47 +38,35 @@ export function ProfileHero() {
   return (
     <div className={scss.hero}>
       <div className={scss.inner}>
-        {/* Avatar + info */}
-        <div className={scss.profile}>
-          <div className={scss.avatar}>
-            {initials}
-          </div>
-          <div className={scss.info}>
-            {user ? (
-              <>
-                <span className={scss.name}>{user.lastName} {user.firstName}</span>
-                <span className={scss.date}>{dateLabel}</span>
-              </>
-            ) : (
-              <>
-                <span className={scss.nameSkeleton} />
-                <span className={scss.dateSkeleton} />
-              </>
-            )}
-          </div>
+        <div className={scss.info}>
+          {user ? (
+            <>
+              <span className={scss.name}>{greeting}, {user.firstName}!</span>
+              <span className={scss.date}>{dateLabel}</span>
+            </>
+          ) : (
+            <>
+              <span className={scss.nameSkeleton} />
+              <span className={scss.dateSkeleton} />
+            </>
+          )}
         </div>
 
-        {/* Lang switcher */}
-        <div className={scss.lang}>
-          {LOCALES.map(({ code, label }) => (
-            <button
-              key={code}
-              className={`${scss.langBtn} ${locale === code ? scss.langActive : ""}`}
-              onClick={() => switchLocale(code)}
-            >
-              {label}
-            </button>
-          ))}
+        <div className={scss.side}>
+          <div className={scss.lang}>
+            {LOCALES.map(({ code, label }) => (
+              <button
+                key={code}
+                className={`${scss.langBtn} ${locale === code ? scss.langActive : ""}`}
+                onClick={() => switchLocale(code)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className={scss.avatar}>{initials}</div>
         </div>
       </div>
-
-      {/* Status row */}
-      {statusLabel && (
-        <div className={scss.statusRow}>
-          <span className={`${scss.statusDot} ${scss[`dot${statusKind.charAt(0).toUpperCase() + statusKind.slice(1)}`]}`} />
-          <span className={scss.statusText}>{statusLabel}</span>
-        </div>
-      )}
     </div>
   )
 }

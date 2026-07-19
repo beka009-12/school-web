@@ -18,9 +18,9 @@
 .box {
   width: 52px;
   height: 56px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 13px;
+  background: var(--color-bg);
   font-size: 1.5rem;
   font-weight: 700;
   font-family: var(--font-sans);
@@ -32,7 +32,6 @@
 
   &:focus {
     border-color: var(--color-accent);
-    background: var(--color-bg);
   }
 }
 

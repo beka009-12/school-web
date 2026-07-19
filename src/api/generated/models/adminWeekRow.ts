@@ -11,4 +11,8 @@ export interface AdminWeekRow {
   name?: string;
   days?: AdminWeekRowDays;
   totalMinutes?: number;
+  /** Дни (yyyy-MM-dd), где учитель сейчас в школе: есть приход, нет ухода */
+  openDays?: string[];
+  farDays?: string[];
+  noGeoDays?: string[];
 }

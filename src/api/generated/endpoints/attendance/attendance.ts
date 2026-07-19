@@ -25,6 +25,7 @@ import type {
 
 import type {
   AttendanceRecordResponse,
+  CheckInRequest,
   TodayResponse
 } from '../../models';
 
@@ -135,13 +136,15 @@ export function useGetAttendanceToday<TData = Awaited<ReturnType<typeof getAtten
 
 
 export const checkIn = (
-
+    checkInRequestNull?: CheckInRequest | null,
  signal?: AbortSignal
 ) => {
 
 
       return customInstance<AttendanceRecordResponse>(
-      {url: `/api/attendance/check-in`, method: 'POST', signal
+      {url: `/api/attendance/check-in`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: checkInRequestNull, signal
     },
       );
     }
@@ -150,8 +153,8 @@ export const checkIn = (
 
 
 export const getCheckInMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,{data?: CheckInRequest | null}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,{data?: CheckInRequest | null}, TContext> => {
 
 const mutationKey = ['checkIn'];
 const {mutation: mutationOptions} = options ?
@@ -163,10 +166,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkIn>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkIn>>, {data?: CheckInRequest | null}> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  checkIn()
+          return  checkIn(data,)
         }
 
 
@@ -177,15 +180,15 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CheckInMutationResult = NonNullable<Awaited<ReturnType<typeof checkIn>>>
-
+    export type CheckInMutationBody = CheckInRequest | null | undefined
     export type CheckInMutationError = unknown
 
     export const useCheckIn = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkIn>>, TError,{data?: CheckInRequest | null}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof checkIn>>,
         TError,
-        void,
+        {data?: CheckInRequest | null},
         TContext
       > => {
       return useMutation(getCheckInMutationOptions(options), queryClient);

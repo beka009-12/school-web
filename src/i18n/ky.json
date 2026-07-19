@@ -32,35 +32,67 @@
       "title": "Мен келдим",
       "subtitle": "Мектепке келгениңизди белгилеңиз",
       "button": "Келгенди белгилөө",
-      "success": "Келгени белгиленди"
+      "success": "Келгени белгиленди",
+      "hint": "Убакыт автоматтык түрдө белгиленет. «Мен кеттим» баскычы дашбордда пайда болот."
     },
     "checkOut": {
       "title": "Мен кетем",
       "subtitle": "Мектептен кеткениңизди белгилеңиз",
       "button": "Кеткенди белгилөө",
-      "success": "Кеткени белгиленди"
+      "success": "Кеткени белгиленди",
+      "confirmTitle": "Кетип жатасызбы?",
+      "arrivedAt": "{time} келдиңиз",
+      "inSchoolFor": "мектепте {elapsed}",
+      "shortWarn": "{hours} сааттан аз иштелди — күн толук эмес деп белгиленет.",
+      "confirmBtn": "Ооба, мен кеттим",
+      "stayBtn": "Мен дагы мектептемин"
     }
   },
   "dashboard": {
+    "greetingMorning": "Кутман таң",
+    "greetingDay": "Кутман күн",
+    "greetingEvening": "Кутман кеч",
+    "today": "Бүгүн",
+    "markArrival": "Келгениңизди белгилеңиз",
+    "inSchool": "Сиз мектептесиз",
+    "arrivedAtShort": "{time} келдиңиз",
+    "dayClosed": "Күн жабылды",
+    "shortDay": "толук эмес күн",
+    "arrival": "Келүү",
+    "departure": "Кетүү",
+    "leaveBtn": "Мен кеттим →",
     "daysPresent": "Катышкан күндөр",
     "totalHours": "Бардык саат",
     "avgArrival": "Орточо келүү",
     "shortDays": "Кыска күндөр",
     "streak": "Сериясы",
     "calendar": "Катышуу календары",
-    "weekChart": "Жумадагы саат",
+    "legendFull": "Толук күн",
+    "legendShort": "Толук эмес",
+    "legendWknd": "Эс алуу",
+    "weekChart": "Бул жума",
+    "hoursPerDay": "күнүнө саат",
     "dayDone": "Күн аяктады",
-    "workedHours": "{hours}с {minutes}м иштелди"
+    "workedHours": "{hours}с {minutes}м иштелди",
+    "dayOff": "Эс алуу күнү — эс алыңыз 🌿"
   },
   "admin": {
     "title": "Директор / Завуч",
+    "school": "Мамат Юсупов атындагы №12 мектеп",
+    "role": "директор",
     "week": "Жума",
     "prevWeek": "← Мурунку",
     "nextWeek": "Кийинки →",
+    "currentWeek": "учурдагы жума",
     "teacher": "Мугалим",
     "total": "Жыйынтык",
     "copyData": "Маалыматты көчүрүү",
     "copied": "Көчүрүлдү!",
+    "inSchool": "мектепте",
+    "legendInSchool": "азыр мектепте",
+    "legendShort": "6 сааттан аз",
+    "legendNone": "— белги жок",
+    "excelNote": "Файл Excel жана Google Sheets менен ачылат",
     "days": {
       "mon": "Дш",
       "tue": "Шш",
@@ -69,6 +101,8 @@
       "fri": "Жм",
       "sat": "Иш",
       "sun": "Жк"
-    }
+    },
+    "geoFar": "Мектептен тышкары белгиленди",
+    "geoNone": "Геолокациясыз"
   }
 }

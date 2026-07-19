@@ -7,7 +7,7 @@
   transform: translateY(-100%);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.22s ease;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(247, 246, 242, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
@@ -15,7 +15,7 @@
 
 .visible {
   transform: translateY(0);
-  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 12px rgba(22, 24, 15, 0.06);
 }
 
 .inner {
@@ -28,10 +28,24 @@
 }
 
 .brand {
-  font-size: 1rem;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--color-text);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--color-accent);
+    flex-shrink: 0;
+  }
 }
 
 /* ── Lang switcher (same style as ProfileHero) ── */
@@ -39,8 +53,10 @@
 .lang {
   display: flex;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  padding: 2px;
+  gap: 2px;
 }
 
 .langBtn {
@@ -52,25 +68,22 @@
   background: transparent;
   cursor: pointer;
   border: none;
+  border-radius: var(--radius-pill);
   transition: color 0.12s, background 0.12s;
   font-family: var(--font-sans);
 
-  & + & {
-    border-left: 1px solid var(--color-border);
-  }
-
   &:hover {
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-border-soft);
   }
 }
 
 .langActive {
-  background: var(--color-accent);
-  color: #fff;
+  background: var(--color-text);
+  color: var(--color-ink-fg);
 
   &:hover {
-    background: var(--color-accent-hover);
-    color: #fff;
+    background: var(--color-ink-hover);
+    color: var(--color-ink-fg);
   }
 }

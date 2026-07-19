@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { useTranslations } from "next-intl"
 import {
@@ -16,6 +16,8 @@ import {
 import { ru } from "date-fns/locale"
 import scss from "./AttendanceCalendar.module.scss"
 
+const MIN_WORK_MINUTES = 360
+
 interface CalendarDay {
   date: string
   status: string
@@ -26,20 +28,15 @@ interface AttendanceCalendarProps {
   calendar: CalendarDay[]
 }
 
-const STATUS_CLS: Record<string, string> = {
-  ok:          "barOk",
-  short:       "barShort",
-  no_checkout: "barNoCheckout",
-  open:        "barOpen",
+function fmtH(minutes: number): string {
+  return (Math.round((minutes / 60) * 10) / 10).toFixed(1).replace(".", ",")
 }
 
 export function AttendanceCalendar({ calendar }: AttendanceCalendarProps) {
   const t = useTranslations("dashboard")
   const today     = new Date()
-  const [view, setView]       = useState(today)
-  const [dir,  setDir]        = useState(0)
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const [view, setView] = useState(today)
+  const [dir,  setDir]  = useState(0)
 
   const monthStart   = startOfMonth(view)
   const monthEnd     = endOfMonth(view)
@@ -48,10 +45,6 @@ export function AttendanceCalendar({ calendar }: AttendanceCalendarProps) {
   const isThisMonth  = isSameMonth(view, today)
 
   const calMap = new Map(calendar.map((c) => [c.date, c]))
-
-  const pastDays    = days.filter((d) => d <= today).length
-  const trackedDays = days.filter((d) => calMap.has(format(d, "yyyy-MM-dd"))).length
-  const pct         = pastDays > 0 ? Math.round((trackedDays / pastDays) * 100) : 0
 
   const goBack = () => { setDir(-1); setView((v) => subMonths(v, 1)) }
   const goFwd  = () => { if (isThisMonth) return; setDir(1); setView((v) => addMonths(v, 1)) }
@@ -103,25 +96,13 @@ export function AttendanceCalendar({ calendar }: AttendanceCalendarProps) {
           </button>
         </div>
 
-        <div className={scss.progress}>
-          <span className={scss.progressLabel}>{trackedDays}/{pastDays}</span>
-          <div className={scss.progressTrack}>
-            <motion.div
-              className={scss.progressFill}
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            />
-          </div>
-        </div>
+        <span className={scss.hint}>6 ч — {t("legendFull").toLowerCase()}</span>
       </div>
 
       {/* ── Weekday labels ── */}
       <div className={scss.weekdays}>
-        {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d, i) => (
-          <span key={d} className={`${scss.weekday} ${i >= 5 ? scss.weekdayWknd : ""}`}>
-            {d}
-          </span>
+        {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((d) => (
+          <span key={d} className={scss.weekday}>{d}</span>
         ))}
       </div>
 
@@ -132,34 +113,49 @@ export function AttendanceCalendar({ calendar }: AttendanceCalendarProps) {
         ))}
 
         {days.map((day) => {
-          const key     = format(day, "yyyy-MM-dd")
-          const rec     = calMap.get(key)
-          const isToday = key === format(today, "yyyy-MM-dd")
+          const key      = format(day, "yyyy-MM-dd")
+          const rec      = calMap.get(key)
+          const isToday  = key === format(today, "yyyy-MM-dd")
           const isFuture = day > today
-          const isWknd  = isWeekend(day)
+          const isWknd   = isWeekend(day)
 
-          const barCls = rec ? scss[STATUS_CLS[rec.status] as keyof typeof scss] : undefined
+          let stateCls = ""
+          let sub: string | null = null
 
-          const hours = rec?.workedMinutes
-            ? `${Math.floor(rec.workedMinutes / 60)}ч`
-            : null
+          if (rec) {
+            const mins = rec.workedMinutes ?? 0
+            if (rec.status === "open") {
+              stateCls = scss.cellFull
+              sub = t("today").toLowerCase()
+            } else if (rec.status === "ok" && mins >= MIN_WORK_MINUTES) {
+              stateCls = scss.cellFull
+              sub = fmtH(mins)
+            } else {
+              stateCls = scss.cellShort
+              sub = mins ? fmtH(mins) : null
+            }
+          } else if (isWknd) {
+            stateCls = scss.cellWknd
+          } else if (isFuture) {
+            stateCls = scss.cellFuture
+          } else if (isToday) {
+            stateCls = scss.cellPending
+            sub = t("today").toLowerCase()
+          } else {
+            stateCls = scss.cellMissed
+          }
 
           return (
             <div
               key={key}
-              className={[
-                scss.cell,
-                isToday  ? scss.cellToday  : "",
-                isFuture ? scss.cellFuture : "",
-                isWknd   ? scss.cellWknd   : "",
-              ].filter(Boolean).join(" ")}
+              className={[scss.cell, stateCls, isToday ? scss.cellToday : ""]
+                .filter(Boolean).join(" ")}
               title={rec?.workedMinutes
                 ? `${Math.floor(rec.workedMinutes / 60)}ч ${rec.workedMinutes % 60}м`
-                : isToday ? "Сегодня" : ""}
+                : isToday ? t("today") : ""}
             >
               <span className={scss.dayNum}>{day.getDate()}</span>
-              {hours && <span className={scss.dayHours}>{hours}</span>}
-              {barCls && <span className={`${scss.bar} ${barCls}`} />}
+              {sub && <span className={scss.daySub}>{sub}</span>}
             </div>
           )
         })}
@@ -168,13 +164,12 @@ export function AttendanceCalendar({ calendar }: AttendanceCalendarProps) {
       {/* ── Legend ── */}
       <div className={scss.legend}>
         {[
-          { cls: "dotOk",          label: "Полный" },
-          { cls: "dotShort",       label: "Короткий" },
-          { cls: "dotNoCheckout",  label: "Без выхода" },
-          { cls: "dotOpen",        label: "Сейчас" },
+          { cls: scss.dotFull,  label: t("legendFull") },
+          { cls: scss.dotShort, label: t("legendShort") },
+          { cls: scss.dotWknd,  label: t("legendWknd") },
         ].map(({ cls, label }) => (
-          <span key={cls} className={scss.legendItem}>
-            <span className={`${scss.dot} ${scss[cls as keyof typeof scss]}`} />
+          <span key={label} className={scss.legendItem}>
+            <span className={`${scss.dot} ${cls}`} />
             {label}
           </span>
         ))}

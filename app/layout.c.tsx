@@ -29,10 +29,20 @@ const LayoutClient: FC<ILay> = ({ children, messages, locale }) => {
           position="top-center"
           toastOptions={{
             style: {
+              background: "#16180F",
+              color: "#F7F6F2",
               fontFamily: "var(--font-sans)",
-              fontSize: "14px",
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--color-border)",
+              fontWeight: 600,
+              fontSize: "13.5px",
+              padding: "8px 14px",
+              borderRadius: "99px",
+              boxShadow: "0 10px 30px rgba(22, 24, 15, 0.35)",
+            },
+            success: {
+              iconTheme: { primary: "#0DBE63", secondary: "#16180F" },
+            },
+            error: {
+              iconTheme: { primary: "#E8A13A", secondary: "#16180F" },
             },
           }}
         />

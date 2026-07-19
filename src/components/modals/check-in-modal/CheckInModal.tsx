@@ -8,18 +8,42 @@ import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { formatInTimeZone } from "date-fns-tz"
 import { useCheckIn, getGetAttendanceTodayQueryKey } from "@/src/api/generated/endpoints/attendance/attendance"
+import type { CheckInRequest } from "@/src/api/generated/models"
+import { useMe } from "@/src/api/use-me"
 import { useUIStore } from "@/src/stores/ui-store"
 import { ModalOverlay } from "@/src/components/ui/modal-overlay/ModalOverlay"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 import { springs } from "@/src/lib/motion-tokens"
 import scss from "./CheckInModal.module.scss"
 
+// Гео — мягкая проверка: отказ или таймаут не блокируют отметку
+function getPosition(): Promise<CheckInRequest | null> {
+  return new Promise((resolve) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      resolve(null)
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+      }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    )
+  })
+}
+
 export function CheckInModal() {
   const t          = useTranslations("modals.checkIn")
+  const td         = useTranslations("dashboard")
   const closeModal = useUIStore((s) => s.closeModal)
   const qc         = useQueryClient()
   const { mutateAsync, isPending } = useCheckIn()
+  const { data: meData } = useMe()
 
+  const [locating, setLocating] = useState(false)
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -29,11 +53,22 @@ export function CheckInModal() {
   const timeStr = formatInTimeZone(now, SCHOOL_TZ, "HH:mm")
   const dateStr = format(now, "EEEE, d MMMM", { locale: ru })
 
+  const hour = now.getHours()
+  const greeting =
+    hour < 12 ? td("greetingMorning") :
+    hour < 17 ? td("greetingDay") :
+    td("greetingEvening")
+
+  const firstName = meData?.user?.firstName
+
   const handleCheckIn = async () => {
+    setLocating(true)
+    const geo = await getPosition()
+    setLocating(false)
     try {
-      await mutateAsync()
+      await mutateAsync({ data: geo })
       await qc.invalidateQueries({ queryKey: getGetAttendanceTodayQueryKey() })
-      toast.success(t("success"))
+      toast.success(`${t("success")} — ${timeStr}`)
       closeModal()
     } catch {
       toast.error("Ошибка. Попробуйте ещё раз.")
@@ -44,40 +79,32 @@ export function CheckInModal() {
     <ModalOverlay onClose={closeModal}>
       <div className={scss.content}>
 
-        {/* Icon */}
-        <motion.div
-          className={scss.iconWrap}
-          initial={{ scale: 0.5, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={springs.gentle}
-        >
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-            <path d="M5 14.5L11 20.5L23 8" stroke="white" strokeWidth="2.5"
-              strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </motion.div>
-
-        {/* Time */}
-        <div className={scss.timeBlock}>
-          <span className={scss.time}>{timeStr}</span>
-          <span className={scss.date}>{dateStr}</span>
+        <div className={scss.head}>
+          <span className={scss.meta}>{dateStr} · {timeStr}</span>
+          <span className={scss.title}>
+            {firstName ? `${greeting}, ${firstName}!` : greeting}
+          </span>
         </div>
 
-        {/* Label */}
-        <p className={scss.subtitle}>{t("subtitle")}</p>
-
-        {/* Button */}
         <motion.button
-          className={scss.button}
-          disabled={isPending}
+          className={scss.circle}
+          disabled={isPending || locating}
           onClick={handleCheckIn}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
           transition={springs.snappy}
         >
-          {isPending
-            ? <span className={scss.spinner} />
-            : t("button")}
+          {isPending || locating ? (
+            <span className={scss.spinner} />
+          ) : (
+            <>
+              <span className={scss.check}>✓</span>
+              <span>{t("title")}</span>
+            </>
+          )}
         </motion.button>
+
+        <p className={scss.hint}>{t("hint")}</p>
 
       </div>
     </ModalOverlay>

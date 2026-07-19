@@ -1,13 +1,56 @@
 import { NextResponse } from "next/server"
+import { z } from "zod"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { getTodayRange } from "@/src/lib/date-helpers"
+import { getTodayInfo } from "@/src/lib/work-calendar"
+import { getSchoolGeo, distanceMeters } from "@/src/lib/geo"
 
-export async function POST() {
+const geoSchema = z
+  .object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    accuracy: z.number().min(0).optional(),
+  })
+  .partial()
+  .nullable()
+
+interface GeoFields {
+  geoLat?: number
+  geoLng?: number
+  geoAccuracyM?: number | null
+  geoDistanceM?: number
+  geoStatus?: string
+}
+
+export async function POST(request: Request) {
   try {
     const session = await getSession()
     if (!session.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    if (!getTodayInfo().isWorkingDay) {
+      return NextResponse.json({ error: "Day off — check-in disabled" }, { status: 403 })
+    }
+
+    const raw = await request.json().catch(() => null)
+    const geo = geoSchema.parse(raw)
+
+    // Гео — мягкая проверка: отметка проходит всегда, подозрительное только помечается
+    const school = getSchoolGeo()
+    const geoFields: GeoFields = {}
+    if (school) {
+      if (geo?.lat != null && geo?.lng != null) {
+        const dist = distanceMeters({ lat: geo.lat, lng: geo.lng }, school)
+        geoFields.geoLat = geo.lat
+        geoFields.geoLng = geo.lng
+        geoFields.geoAccuracyM = geo.accuracy != null ? Math.round(geo.accuracy) : null
+        geoFields.geoDistanceM = dist
+        geoFields.geoStatus = dist <= school.radiusM ? "ok" : "far"
+      } else {
+        geoFields.geoStatus = "no_geo"
+      }
     }
 
     const { date } = getTodayRange()
@@ -27,11 +70,15 @@ export async function POST() {
         date,
         checkInAt: now,
         status: "open",
+        ...geoFields,
       },
     })
 
     return NextResponse.json({ record }, { status: 201 })
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json({ error: error.issues }, { status: 400 })
+    }
     console.error("[POST /api/attendance/check-in]", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }

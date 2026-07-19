@@ -9,6 +9,7 @@ import { Header } from "@/src/components/layout/header/Header"
 import { ProfileHero } from "@/src/components/layout/profile-hero/ProfileHero"
 import { CheckInModal } from "@/src/components/modals/check-in-modal/CheckInModal"
 import { CheckOutModal } from "@/src/components/modals/check-out-modal/CheckOutModal"
+import { TodayCard } from "@/src/components/dashboard/today-card/TodayCard"
 import { StatsCards } from "@/src/components/dashboard/stats-cards/StatsCards"
 import { AttendanceCalendar } from "@/src/components/dashboard/attendance-calendar/AttendanceCalendar"
 import { WeekChart } from "@/src/components/dashboard/week-chart/WeekChart"
@@ -30,9 +31,9 @@ export function HomeClient() {
       if (status === 401) { router.push("/login"); return }
     }
     if (!todayData) return
-    const rec = todayData.record
-    if (!rec)                                  openModal("check-in")
-    else if (rec.checkInAt && !rec.checkOutAt) openModal("check-out")
+    // «Я ушёл» живёт на карточке дня — автоматически открываем только приход
+    // В выходной и праздник модалку не показываем, сервер всё равно вернёт 403
+    if (!todayData.record && todayData.isWorkingDay) openModal("check-in")
   }, [todayData, todayLoading, todayError, openModal, router])
 
   const stats = statsData?.stats
@@ -45,6 +46,12 @@ export function HomeClient() {
           <ProfileHero />
         </div>
         <main className={scss.main}>
+          {todayLoading ? (
+            <Skeleton height="120px" />
+          ) : (
+            <TodayCard />
+          )}
+
           {statsLoading ? (
             <div className={scss.skeletons}>
               <Skeleton height="80px" />

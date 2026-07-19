@@ -4,6 +4,11 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import axios from "axios";
 import { PinInput } from "@/src/components/ui/pin-input/PinInput";
+import {
+  PhoneInput,
+  normalizePhone,
+  isPhoneComplete,
+} from "@/src/components/ui/phone-input/PhoneInput";
 import { springs } from "@/src/lib/motion-tokens";
 import scss from "./page.module.scss";
 
@@ -20,8 +25,8 @@ export function LoginClient() {
 
   const goToPin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!phone) {
-      setError("Введите номер телефона");
+    if (!isPhoneComplete(phone)) {
+      setError("Введите номер полностью");
       return;
     }
     setLoading(true);
@@ -29,7 +34,9 @@ export function LoginClient() {
     try {
       // 409 = phone exists in DB → can proceed to PIN
       // 200 = phone not found → not registered
-      await axios.get(`/api/check-phone?phone=${encodeURIComponent(phone)}`);
+      await axios.get(
+        `/api/check-phone?phone=${encodeURIComponent(normalizePhone(phone))}`
+      );
       setError("Аккаунт не найден. Сначала зарегистрируйтесь.");
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response
@@ -55,7 +62,7 @@ export function LoginClient() {
     setError("");
     try {
       const { data } = await axios.post<{ role: string }>("/api/login", {
-        phone,
+        phone: normalizePhone(phone),
         pin,
       });
       router.push(data.role === "admin" ? "/admin" : "/");
@@ -92,13 +99,10 @@ export function LoginClient() {
             >
               <div className={scss.field}>
                 <label className={scss.label}>Номер телефона</label>
-                <input
+                <PhoneInput
                   className={scss.input}
-                  type="tel"
-                  placeholder="+996 700 000000"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  autoComplete="tel"
+                  onChange={setPhone}
                   autoFocus
                 />
               </div>

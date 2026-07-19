@@ -2,69 +2,197 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: #FBFAF7;
 }
 
-.main {
-  flex: 1;
-  padding: var(--space-5);
+/* ── Topbar ───────────────────────────── */
+
+.topbar {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-4) 26px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
-.toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.logoSquare {
+  width: 11px;
+  height: 11px;
+  border-radius: 3.5px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
 
-  @media (min-width: 600px) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+.brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.school {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+
+  @media (max-width: 640px) {
+    display: none;
   }
 }
 
-.title {
-  font-size: 1.25rem;
+.tbRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.userInfo {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+
+  @media (max-width: 480px) {
+    display: none;
+  }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 700;
-  color: var(--color-text);
+  font-size: 0.71875rem;
+  flex-shrink: 0;
+}
+
+/* ── Main ─────────────────────────────── */
+
+.main {
+  flex: 1;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 1160px;
+  width: 100%;
+  margin: 0 auto;
+
+  @media (max-width: 640px) {
+    padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+}
+
+/* ── Toolbar ──────────────────────────── */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .weekNav {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 2px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 4px;
 }
 
 .navBtn {
-  padding: var(--space-2) var(--space-3);
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  font-family: var(--font-sans);
+  border: none;
+  background: transparent;
   color: var(--color-text);
-  background: var(--color-surface);
+  font-size: 1rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.12s;
 
   &:hover:not(:disabled) {
-    background: var(--color-border);
+    background: var(--color-border-soft);
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.3;
     cursor: not-allowed;
   }
 }
 
 .weekLabel {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-muted);
-  min-width: 160px;
+  font-weight: 700;
+  font-size: 0.90625rem;
+  color: var(--color-text);
+  padding: 0 12px;
+  min-width: 150px;
   text-align: center;
+}
+
+.currentChip {
+  font-size: 0.71875rem;
+  font-weight: 600;
+  color: var(--color-accent-deep);
+  background: var(--color-accent-soft);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.actions {
+  margin-left: auto;
+}
+
+/* ── Legend ───────────────────────────── */
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.pulseDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: pulseDot 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1;    transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(0.8); }
+}
+
+.shortBox {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning);
+  flex-shrink: 0;
+}
+
+.legendNote {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-faint);
 }

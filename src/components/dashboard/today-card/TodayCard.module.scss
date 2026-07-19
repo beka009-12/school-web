@@ -1,0 +1,122 @@
+.card {
+  background: var(--color-text);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--color-ink-fg);
+}
+
+/* ── Status row ───────────────── */
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pulseDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: pulseDot 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1;    transform: scale(1); }
+  50%       { opacity: 0.45; transform: scale(0.8); }
+}
+
+.statusLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.timeNote {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  margin-left: auto;
+}
+
+.shortChip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-warning);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  margin-left: auto;
+}
+
+/* ── Big number ───────────────── */
+
+.big {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.125rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.noneLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.bigNone {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+/* ── Leave button ─────────────── */
+
+.leaveBtn {
+  border: none;
+  background: var(--color-ink-fg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s;
+
+  &:hover { background: var(--color-accent); }
+}
+
+/* ── Closed pair boxes ────────── */
+
+.pair {
+  display: flex;
+  gap: 10px;
+}
+
+.pairBox {
+  flex: 1;
+  background: rgba(247, 246, 242, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pairLabel {
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+
+.pairValue {
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}

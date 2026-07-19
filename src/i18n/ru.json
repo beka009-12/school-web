@@ -32,35 +32,67 @@
       "title": "Я пришёл",
       "subtitle": "Отметьте ваш приход в школу",
       "button": "Отметить приход",
-      "success": "Приход отмечен"
+      "success": "Приход отмечен",
+      "hint": "Время отметится автоматически. Кнопка «Я ушёл» появится на дашборде."
     },
     "checkOut": {
       "title": "Я ухожу",
       "subtitle": "Отметьте ваш уход из школы",
       "button": "Отметить уход",
-      "success": "Уход отмечен"
+      "success": "Уход отмечен",
+      "confirmTitle": "Уже уходите?",
+      "arrivedAt": "Пришли в {time}",
+      "inSchoolFor": "в школе {elapsed}",
+      "shortWarn": "Отработано меньше {hours} ч — день будет отмечен как неполный.",
+      "confirmBtn": "Да, я ушёл",
+      "stayBtn": "Я ещё в школе"
     }
   },
   "dashboard": {
+    "greetingMorning": "Доброе утро",
+    "greetingDay": "Добрый день",
+    "greetingEvening": "Добрый вечер",
+    "today": "Сегодня",
+    "markArrival": "Отметьте приход",
+    "inSchool": "Вы в школе",
+    "arrivedAtShort": "пришли в {time}",
+    "dayClosed": "День закрыт",
+    "shortDay": "неполный день",
+    "arrival": "Приход",
+    "departure": "Уход",
+    "leaveBtn": "Я ушёл →",
     "daysPresent": "Дней присутствия",
     "totalHours": "Всего часов",
     "avgArrival": "Средний приход",
     "shortDays": "Коротких дней",
     "streak": "Серия",
     "calendar": "Календарь явки",
-    "weekChart": "Часы за неделю",
+    "legendFull": "Полный день",
+    "legendShort": "Неполный",
+    "legendWknd": "Выходной",
+    "weekChart": "Эта неделя",
+    "hoursPerDay": "часов в день",
     "dayDone": "День завершён",
-    "workedHours": "Отработано {hours}ч {minutes}м"
+    "workedHours": "Отработано {hours}ч {minutes}м",
+    "dayOff": "Выходной — отдыхайте 🌿"
   },
   "admin": {
     "title": "Директор / Завуч",
+    "school": "Школа Мамат Юсупова №12",
+    "role": "директор",
     "week": "Неделя",
     "prevWeek": "← Пред.",
     "nextWeek": "След. →",
+    "currentWeek": "текущая неделя",
     "teacher": "Учитель",
     "total": "Итого",
     "copyData": "Скопировать данные",
     "copied": "Скопировано!",
+    "inSchool": "в школе",
+    "legendInSchool": "сейчас в школе",
+    "legendShort": "меньше 6 ч",
+    "legendNone": "— нет отметки",
+    "excelNote": "Файл открывается в Excel и Google Sheets",
     "days": {
       "mon": "Пн",
       "tue": "Вт",
@@ -69,6 +101,8 @@
       "fri": "Пт",
       "sat": "Сб",
       "sun": "Вс"
-    }
+    },
+    "geoFar": "Отметился вне школы",
+    "geoNone": "Без геолокации"
   }
 }

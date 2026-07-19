@@ -8,4 +8,7 @@ import type { AttendanceRecord } from './attendanceRecord';
 
 export interface TodayResponse {
   record?: AttendanceRecord | null;
+  isWorkingDay?: boolean;
+  /** @nullable */
+  holidayName?: string | null;
 }

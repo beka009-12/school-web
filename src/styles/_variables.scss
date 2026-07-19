@@ -1,23 +1,38 @@
 :root {
-  --color-bg:           #FFFFFF;
-  --color-surface:      #F8FAFC;
-  --color-border:       #E2E8F0;
-  --color-text:         #0F172A;
-  --color-muted:        #64748B;
-  --color-accent:       #3730A3;
-  --color-accent-hover: #312E81;
-  --color-success:      #059669;
-  --color-warning:      #D97706;
-  --color-error:        #DC2626;
-  --color-overlay:      rgba(15, 23, 42, 0.5);
+  /* Прототип «Приход»: тёплая бумага + чернила + зелёный акцент */
+  --color-bg:           #FFFFFF; /* карточки */
+  --color-surface:      #F7F6F2; /* фон страницы */
+  --color-surface-dim:  #EDEBE4; /* приглушённые ячейки, выходные */
+  --color-border:       #E7E5DC;
+  --color-border-soft:  #F1EFE8;
+  --color-input-border: #DBD9D0;
+  --color-text:         #16180F;
+  --color-ink-hover:    #2A2C22;
+  --color-ink-fg:       #F7F6F2; /* текст на тёмных кнопках */
+  --color-muted:        #8A887D;
+  --color-faint:        #B4B2A8;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --color-accent:       #0DBE63;
+  --color-accent-deep:  #0A6E3C;
+  --color-accent-soft:  #DCF5E7;
+  --color-success:      #0DBE63;
+  --color-warning:      #E8A13A;
+  --color-warning-deep: #8A5A12;
+  --color-warning-soft: #FBF3E2;
+  --color-error:        #B3564A;
+  --color-error-soft:   #F6DEDA;
+  --color-overlay:      rgba(22, 24, 15, 0.5);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.10);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 99px;
+
+  --shadow-sm: 0 1px 3px rgba(22, 24, 15, 0.06);
+  --shadow-md: 0 4px 16px rgba(22, 24, 15, 0.08);
+  --shadow-lg: 0 10px 30px rgba(22, 24, 15, 0.35);
+  --shadow-accent: 0 12px 34px rgba(13, 190, 99, 0.4);
 
   --space-1:  4px;
   --space-2:  8px;

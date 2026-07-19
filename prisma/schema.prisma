@@ -25,6 +25,11 @@ model Attendance {
   checkOutAt    DateTime?
   workedMinutes Int?
   status        String    @default("open")
+  geoLat        Float?
+  geoLng        Float?
+  geoAccuracyM  Int?
+  geoDistanceM  Int?
+  geoStatus     String?
   user          User      @relation(fields: [userId], references: [id])
 
   @@unique([userId, date])

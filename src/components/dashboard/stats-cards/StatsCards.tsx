@@ -54,10 +54,9 @@ export function StatsCards({ stats }: StatsCardsProps) {
   useEffect(() => setMounted(true), [])
 
   const cards = [
-    { label: t("daysPresent"), value: String(stats.presentDays) },
     { label: t("totalHours"), value: formatMinutes(stats.totalMinutes) },
+    { label: t("daysPresent"), value: String(stats.presentDays) },
     { label: t("avgArrival"), value: formatTime(stats.avgArrivalMinutes) },
-    { label: t("shortDays"), value: String(stats.shortDays) },
     { label: t("streak"), value: `${stats.streak} д` },
   ]
 
