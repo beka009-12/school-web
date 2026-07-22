@@ -4,7 +4,7 @@ import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { getTodayRange } from "@/src/lib/date-helpers"
 import { getTodayInfo } from "@/src/lib/work-calendar"
-import { getSchoolGeo, distanceMeters } from "@/src/lib/geo"
+import { getSchoolGeo, evaluateGeo, type GeoReading } from "@/src/lib/geo"
 
 const geoSchema = z
   .object({
@@ -37,19 +37,33 @@ export async function POST(request: Request) {
     const raw = await request.json().catch(() => null)
     const geo = geoSchema.parse(raw)
 
-    // Гео — мягкая проверка: отметка проходит всегда, подозрительное только помечается
+    // Гео — жёсткая проверка: вне радиуса или без координат отметка блокируется.
+    // Источник правды — сервер; при отсутствии конфигурации школы проверка отключена.
     const school = getSchoolGeo()
     const geoFields: GeoFields = {}
-    if (school) {
-      if (geo?.lat != null && geo?.lng != null) {
-        const dist = distanceMeters({ lat: geo.lat, lng: geo.lng }, school)
-        geoFields.geoLat = geo.lat
-        geoFields.geoLng = geo.lng
-        geoFields.geoAccuracyM = geo.accuracy != null ? Math.round(geo.accuracy) : null
-        geoFields.geoDistanceM = dist
-        geoFields.geoStatus = dist <= school.radiusM ? "ok" : "far"
-      } else {
-        geoFields.geoStatus = "no_geo"
+    if (!school) {
+      console.warn("[check-in] SCHOOL_LAT/LNG not configured — geo enforcement disabled")
+    } else {
+      const userGeo: GeoReading | null =
+        geo?.lat != null && geo?.lng != null
+          ? { lat: geo.lat, lng: geo.lng, accuracy: geo.accuracy ?? null }
+          : null
+
+      const { status, distanceM } = evaluateGeo(userGeo, school)
+
+      if (status === "no_geo") {
+        return NextResponse.json({ error: "geo_no_geo" }, { status: 403 })
+      }
+      if (status === "far") {
+        return NextResponse.json({ error: "geo_far" }, { status: 403 })
+      }
+
+      if (userGeo) {
+        geoFields.geoLat = userGeo.lat
+        geoFields.geoLng = userGeo.lng
+        geoFields.geoAccuracyM = userGeo.accuracy != null ? Math.round(userGeo.accuracy) : null
+        geoFields.geoDistanceM = distanceM ?? undefined
+        geoFields.geoStatus = "ok"
       }
     }
 
