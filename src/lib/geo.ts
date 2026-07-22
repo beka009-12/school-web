@@ -43,14 +43,23 @@ export function getSchoolGeo(): SchoolGeo | null {
   return { lat, lng, radiusM };
 }
 
-/** Функция для определения статуса (пример использования) */
-export function checkGeoStatus(
-  userGeo: GeoPoint | null,
-  schoolGeo: SchoolGeo | null,
-): GeoStatus {
-  if (!schoolGeo) return "no_geo";
-  if (!userGeo) return "far"; // или отдельный статус типа "no_user_geo"
+export interface GeoReading extends GeoPoint {
+  accuracy?: number | null;
+}
 
-  const dist = distanceMeters(userGeo, schoolGeo);
-  return dist <= schoolGeo.radiusM ? "ok" : "far";
+export interface GeoEvaluation {
+  status: GeoStatus;
+  distanceM: number | null;
+}
+
+/** Оценка положения относительно школы с учётом погрешности GPS (accuracy как буфер) */
+export function evaluateGeo(
+  userGeo: GeoReading | null,
+  school: SchoolGeo,
+): GeoEvaluation {
+  if (!userGeo) return { status: "no_geo", distanceM: null };
+
+  const distanceM = distanceMeters(userGeo, school);
+  const effective = distanceM - (userGeo.accuracy ?? 0);
+  return { status: effective <= school.radiusM ? "ok" : "far", distanceM };
 }

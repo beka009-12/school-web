@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import toast from "react-hot-toast"
+import axios from "axios"
 import { useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
@@ -16,7 +17,9 @@ import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 import { springs } from "@/src/lib/motion-tokens"
 import scss from "./CheckInModal.module.scss"
 
-// Гео — мягкая проверка: отказ или таймаут не блокируют отметку
+type GeoError = "geo_far" | "geo_no_geo"
+
+// Гео — мягко на клиенте: отказ/таймаут не блокируют запрос, решает сервер
 function getPosition(): Promise<CheckInRequest | null> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -35,6 +38,12 @@ function getPosition(): Promise<CheckInRequest | null> {
   })
 }
 
+function parseGeoError(err: unknown): GeoError | null {
+  if (!axios.isAxiosError(err)) return null
+  const code = (err.response?.data as { error?: string } | undefined)?.error
+  return code === "geo_far" || code === "geo_no_geo" ? code : null
+}
+
 export function CheckInModal() {
   const t          = useTranslations("modals.checkIn")
   const td         = useTranslations("dashboard")
@@ -44,6 +53,7 @@ export function CheckInModal() {
   const { data: meData } = useMe()
 
   const [locating, setLocating] = useState(false)
+  const [geoError, setGeoError] = useState<GeoError | null>(null)
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
@@ -62,6 +72,7 @@ export function CheckInModal() {
   const firstName = meData?.user?.firstName
 
   const handleCheckIn = async () => {
+    setGeoError(null)
     setLocating(true)
     const geo = await getPosition()
     setLocating(false)
@@ -70,8 +81,13 @@ export function CheckInModal() {
       await qc.invalidateQueries({ queryKey: getGetAttendanceTodayQueryKey() })
       toast.success(`${t("success")} — ${timeStr}`)
       closeModal()
-    } catch {
-      toast.error("Ошибка. Попробуйте ещё раз.")
+    } catch (err) {
+      const code = parseGeoError(err)
+      if (code) {
+        setGeoError(code)
+      } else {
+        toast.error("Ошибка. Попробуйте ещё раз.")
+      }
     }
   }
 
@@ -103,6 +119,12 @@ export function CheckInModal() {
             </>
           )}
         </motion.button>
+
+        {geoError && (
+          <p className={scss.warning} role="alert">
+            {geoError === "geo_far" ? t("geoFar") : t("geoNoGeo")}
+          </p>
+        )}
 
         <p className={scss.hint}>{t("hint")}</p>
 

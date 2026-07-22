@@ -91,3 +91,17 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ── Geo warning ──────────────── */
+
+.warning {
+  width: 100%;
+  max-width: 300px;
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: center;
+}
