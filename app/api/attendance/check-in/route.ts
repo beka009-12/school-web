@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { requireUser } from "@/src/lib/auth"
+import { errorResponse } from "@/src/lib/api-error"
 import { getTodayRange } from "@/src/lib/date-helpers"
 import { getTodayInfo } from "@/src/lib/work-calendar"
 import { getSchoolGeo, evaluateGeo, type GeoReading } from "@/src/lib/geo"
@@ -25,10 +26,7 @@ interface GeoFields {
 
 export async function POST(request: Request) {
   try {
-    const session = await getSession()
-    if (!session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const user = await requireUser()
 
     if (!getTodayInfo().isWorkingDay) {
       return NextResponse.json({ error: "Day off — check-in disabled" }, { status: 403 })
@@ -71,7 +69,7 @@ export async function POST(request: Request) {
     const now = new Date()
 
     const existing = await prisma.attendance.findUnique({
-      where: { userId_date: { userId: session.userId, date } },
+      where: { userId_date: { userId: user.id, date } },
     })
 
     if (existing) {
@@ -80,7 +78,7 @@ export async function POST(request: Request) {
 
     const record = await prisma.attendance.create({
       data: {
-        userId: session.userId,
+        userId: user.id,
         date,
         checkInAt: now,
         status: "open",
@@ -93,7 +91,6 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 })
     }
-    console.error("[POST /api/attendance/check-in]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }

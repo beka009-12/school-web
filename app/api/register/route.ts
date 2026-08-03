@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
     const session = await getSession()
     session.userId = user.id
-    session.role   = user.role
+    session.sessionVersion = user.sessionVersion
     await session.save()
 
     return NextResponse.json(

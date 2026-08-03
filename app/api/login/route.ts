@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
+import { UserRole } from "@/src/generated/prisma/client"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 
@@ -14,19 +15,19 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { phone, pin } = schema.parse(body)
 
-    // Admin path — credentials from env, role always "admin"
+    // Admin path — credentials from env, role always ADMIN
     if (
       phone === process.env.ADMIN_PHONE &&
       pin   === process.env.ADMIN_PIN
     ) {
       const admin = await prisma.user.upsert({
         where:  { phone },
-        update: { role: "admin" },
-        create: { phone, firstName: "Admin", lastName: "School", role: "admin" },
+        update: { role: UserRole.ADMIN },
+        create: { phone, firstName: "Admin", lastName: "School", role: UserRole.ADMIN },
       })
       const session = await getSession()
       session.userId = admin.id
-      session.role   = "admin"
+      session.sessionVersion = admin.sessionVersion
       await session.save()
       return NextResponse.json({ role: "admin" })
     }
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
 
     const session = await getSession()
     session.userId = user.id
-    session.role   = user.role
+    session.sessionVersion = user.sessionVersion
     await session.save()
 
     return NextResponse.json({ role: user.role })
