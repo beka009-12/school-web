@@ -1,5 +1,5 @@
-import { expect, test } from "bun:test"
-import { ApiError, toErrorBody } from "@/src/lib/api-error"
+import { expect, spyOn, test } from "bun:test"
+import { ApiError, errorResponse, toErrorBody } from "@/src/lib/api-error"
 import { normalizePhone } from "@/src/lib/phone"
 
 const testEnvironment: NodeJS.ProcessEnv = {
@@ -15,7 +15,7 @@ const testEnvironment: NodeJS.ProcessEnv = {
 
 Object.assign(process.env, testEnvironment)
 
-const { isAllowedOrigin } = await import("@/src/lib/origin")
+const { assertSameOrigin, isAllowedOrigin } = await import("@/src/lib/origin")
 const { parseEnv } = await import("@/src/lib/env")
 
 test("normalizes a masked Kyrgyz phone number for storage", () => {
@@ -38,6 +38,70 @@ test("allows the configured application origin", () => {
 
 test("rejects an untrusted origin", () => {
   expect(isAllowedOrigin("https://evil.example", "https://school.example")).toBe(false)
+})
+
+test("accepts a request from the configured origin", () => {
+  const request = new Request("https://school.example/api/logout", {
+    headers: { Origin: "https://school.example" },
+  })
+
+  expect(() => assertSameOrigin(request)).not.toThrow()
+})
+
+test("rejects a request without an Origin header with the stable forbidden error", () => {
+  const request = new Request("https://school.example/api/logout")
+
+  let caughtError: unknown
+
+  try {
+    assertSameOrigin(request)
+  } catch (error) {
+    caughtError = error
+  }
+
+  expect(caughtError).toBeInstanceOf(ApiError)
+  expect(caughtError).toMatchObject({
+    status: 403,
+    code: "FORBIDDEN",
+    message: "Forbidden",
+  })
+})
+
+test("rejects a request from a malicious origin", () => {
+  const request = new Request("https://school.example/api/logout", {
+    headers: { Origin: "https://evil.example" },
+  })
+
+  expect(() => assertSameOrigin(request)).toThrow("Forbidden")
+})
+
+test("returns the ApiError status and stable error body", async () => {
+  const response = errorResponse(new ApiError(403, "FORBIDDEN", "Forbidden"))
+
+  expect(response.status).toBe(403)
+  expect(await response.json()).toEqual({
+    error: { code: "FORBIDDEN", message: "Forbidden" },
+  })
+})
+
+test("returns and logs only a non-sensitive generic error classification", async () => {
+  const sensitiveMessage = "PIN=1234 hash=$2b$10$secret"
+  const errorLogSpy = spyOn(console, "error").mockImplementation(() => undefined)
+
+  try {
+    const response = errorResponse(new Error(sensitiveMessage))
+    const body = await response.json()
+
+    expect(response.status).toBe(500)
+    expect(body).toEqual({
+      error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" },
+    })
+    expect(JSON.stringify(body)).not.toContain(sensitiveMessage)
+    expect(errorLogSpy).toHaveBeenCalledWith("[API error] Unexpected error")
+    expect(errorLogSpy.mock.calls.flat()).not.toContain(sensitiveMessage)
+  } finally {
+    errorLogSpy.mockRestore()
+  }
 })
 
 test("requires complete school geo configuration in production", () => {

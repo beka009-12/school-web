@@ -31,7 +31,7 @@ export function errorResponse(error: unknown): NextResponse<ApiErrorBody> {
     return NextResponse.json(toErrorBody(error), { status: error.status })
   }
 
-  console.error("[API error]", error)
+  console.error("[API error] Unexpected error")
 
   return NextResponse.json(
     { error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" } },
