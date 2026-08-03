@@ -7,15 +7,36 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  TEACHER @map("teacher")
+  ADMIN   @map("admin")
+}
+
+enum AuditAction {
+  TEACHER_CREATED
+  TEACHER_UPDATED
+  TEACHER_PIN_RESET
+  TEACHER_ACTIVATED
+  TEACHER_DEACTIVATED
+}
+
 model User {
-  id         String       @id @default(cuid())
-  phone      String       @unique
-  firstName  String
-  lastName   String
-  pin        String?
-  role       String       @default("teacher")
-  createdAt  DateTime     @default(now())
-  attendance Attendance[]
+  id                  String       @id @default(cuid())
+  phone               String       @unique
+  firstName           String
+  lastName            String
+  pin                 String?
+  role                UserRole     @default(TEACHER)
+  isActive            Boolean      @default(true)
+  mustChangePin       Boolean      @default(false)
+  sessionVersion      Int          @default(1)
+  failedLoginAttempts Int          @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  attendance          Attendance[]
+  auditActions        AuditLog[]   @relation("AuditActor")
+  auditTargets        AuditLog[]   @relation("AuditTarget")
 }
 
 model Attendance {
@@ -34,4 +55,19 @@ model Attendance {
   user          User      @relation(fields: [userId], references: [id])
 
   @@unique([userId, date])
+  @@index([date])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  actorId   String?
+  targetId  String?
+  action    AuditAction
+  metadata  Json?
+  createdAt DateTime    @default(now())
+  actor     User?       @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  target    User?       @relation("AuditTarget", fields: [targetId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetId, createdAt])
 }
