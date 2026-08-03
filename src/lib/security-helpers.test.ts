@@ -72,7 +72,20 @@ test("rejects a request from a malicious origin", () => {
     headers: { Origin: "https://evil.example" },
   })
 
-  expect(() => assertSameOrigin(request)).toThrow("Forbidden")
+  let caughtError: unknown
+
+  try {
+    assertSameOrigin(request)
+  } catch (error) {
+    caughtError = error
+  }
+
+  expect(caughtError).toBeInstanceOf(ApiError)
+  expect(caughtError).toMatchObject({
+    status: 403,
+    code: "FORBIDDEN",
+    message: "Forbidden",
+  })
 })
 
 test("returns the ApiError status and stable error body", async () => {
