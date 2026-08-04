@@ -7,4 +7,5 @@
 
 export interface LoginRequest {
   phone: string;
+  pin: string;
 }

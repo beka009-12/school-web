@@ -5,36 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/register": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "register",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/login": {
       "post": {
         "tags": [
@@ -57,7 +27,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "$ref": "#/components/schemas/LoginResponse"
                 }
               }
             }
@@ -188,50 +158,37 @@
   },
   "components": {
     "schemas": {
-      "RegisterRequest": {
-        "type": "object",
-        "required": [
-          "phone",
-          "firstName",
-          "lastName"
-        ],
-        "properties": {
-          "phone": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          }
-        }
-      },
       "LoginRequest": {
         "type": "object",
         "required": [
-          "phone"
+          "phone",
+          "pin"
         ],
         "properties": {
           "phone": {
             "type": "string"
+          },
+          "pin": {
+            "type": "string"
           }
         }
       },
-      "UserResponse": {
+      "LoginResponse": {
         "type": "object",
+        "required": [
+          "role",
+          "mustChangePin"
+        ],
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "lastName": {
-            "type": "string"
-          },
           "role": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "teacher",
+              "admin"
+            ]
+          },
+          "mustChangePin": {
+            "type": "boolean"
           }
         }
       },

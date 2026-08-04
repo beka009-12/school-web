@@ -16,8 +16,7 @@ import type {
 
 import type {
   LoginRequest,
-  RegisterRequest,
-  UserResponse
+  LoginResponse
 } from '../../models';
 
 import { customInstance } from '../../../index';
@@ -25,71 +24,13 @@ import { customInstance } from '../../../index';
 
 
 
-export const register = (
-    registerRequest: RegisterRequest,
- signal?: AbortSignal
-) => {
-
-
-      return customInstance<UserResponse>(
-      {url: `/api/register`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: registerRequest, signal
-    },
-      );
-    }
-
-
-
-
-export const getRegisterMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,{data: RegisterRequest}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,{data: RegisterRequest}, TContext> => {
-
-const mutationKey = ['register'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof register>>, {data: RegisterRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  register(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>
-    export type RegisterMutationBody = RegisterRequest
-    export type RegisterMutationError = unknown
-
-    export const useRegister = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,{data: RegisterRequest}, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof register>>,
-        TError,
-        {data: RegisterRequest},
-        TContext
-      > => {
-      return useMutation(getRegisterMutationOptions(options), queryClient);
-    }
-    export const login = (
+export const login = (
     loginRequest: LoginRequest,
  signal?: AbortSignal
 ) => {
 
 
-      return customInstance<UserResponse>(
+      return customInstance<LoginResponse>(
       {url: `/api/login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: loginRequest, signal
