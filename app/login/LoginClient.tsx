@@ -61,11 +61,16 @@ export function LoginClient() {
     setLoading(true);
     setError("");
     try {
-      const { data } = await axios.post<{ role: string }>("/api/login", {
+      const { data } = await axios.post<{
+        role: "teacher" | "admin";
+        mustChangePin: boolean;
+      }>("/api/login", {
         phone: normalizePhone(phone),
         pin,
       });
-      router.push(data.role === "admin" ? "/admin" : "/");
+      router.push(
+        data.mustChangePin ? "/change-pin" : data.role === "admin" ? "/admin" : "/"
+      );
       router.refresh();
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } }).response

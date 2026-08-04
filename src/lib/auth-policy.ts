@@ -18,8 +18,11 @@ export function isSessionValid(session: VersionedSession, user: SessionUser): bo
   return user.isActive && session.sessionVersion === user.sessionVersion
 }
 
+export function getRoleHomePath(role: UserRole): "/" | "/admin" {
+  return role === UserRole.ADMIN ? "/admin" : "/"
+}
+
 export function getSessionEntryPath(user: SessionEntryUser): "/" | "/admin" | "/change-pin" {
   if (user.mustChangePin) return "/change-pin"
-  if (user.role === UserRole.ADMIN) return "/admin"
-  return "/"
+  return getRoleHomePath(user.role)
 }

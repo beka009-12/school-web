@@ -22,7 +22,13 @@ interface TestUser {
 let session: TestSession = {}
 let databaseUser: TestUser | null = null
 
-const { getSessionEntryRedirect, requireAdmin, requireIdentityUser, requireUser } = createAuthorizer({
+const {
+  getSessionEntryRedirect,
+  requireAdmin,
+  requireIdentityUser,
+  requirePinChangeUser,
+  requireUser,
+} = createAuthorizer({
   getSession: async () => session,
   findUser: async () => databaseUser,
 })
@@ -121,6 +127,13 @@ test("allows a forced PIN change only through the named identity guard", async (
   setAuthenticatedUser(user)
 
   await expect(requireIdentityUser()).resolves.toEqual(user)
+})
+
+test("allows a forced PIN change through the named PIN-change guard", async () => {
+  const user = createUser({ mustChangePin: true })
+  setAuthenticatedUser(user)
+
+  await expect(requirePinChangeUser()).resolves.toEqual(user)
 })
 
 test("treats a missing cookie as an unauthenticated session entry", async () => {

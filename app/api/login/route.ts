@@ -26,7 +26,7 @@ export async function POST(request: Request) {
         create: { phone, firstName: "Admin", lastName: "School", role: UserRole.ADMIN },
       })
       await issueSession({ userId: admin.id, sessionVersion: admin.sessionVersion })
-      return NextResponse.json({ role: "admin" })
+      return NextResponse.json({ role: "admin", mustChangePin: admin.mustChangePin })
     }
 
     // Teacher path — verify bcrypt PIN
@@ -42,7 +42,10 @@ export async function POST(request: Request) {
 
     await issueSession({ userId: user.id, sessionVersion: user.sessionVersion })
 
-    return NextResponse.json({ role: user.role })
+    return NextResponse.json({
+      role: user.role === UserRole.ADMIN ? "admin" : "teacher",
+      mustChangePin: user.mustChangePin,
+    })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 })
