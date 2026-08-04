@@ -1,3 +1,5 @@
+import { UserRole } from "@/src/generated/prisma/client"
+
 interface VersionedSession {
   sessionVersion: number
 }
@@ -7,20 +9,17 @@ interface SessionUser {
   sessionVersion: number
 }
 
-interface PinChangeUser {
+interface SessionEntryUser {
   mustChangePin: boolean
+  role: UserRole
 }
-
-const PIN_CHANGE_ALLOWED_PATHS = new Set([
-  "/api/logout",
-  "/api/profile",
-  "/api/profile/pin",
-])
 
 export function isSessionValid(session: VersionedSession, user: SessionUser): boolean {
   return user.isActive && session.sessionVersion === user.sessionVersion
 }
 
-export function canAccessApp(user: PinChangeUser, pathname: string): boolean {
-  return !user.mustChangePin || PIN_CHANGE_ALLOWED_PATHS.has(pathname)
+export function getSessionEntryPath(user: SessionEntryUser): "/" | "/admin" | "/change-pin" {
+  if (user.mustChangePin) return "/change-pin"
+  if (user.role === UserRole.ADMIN) return "/admin"
+  return "/"
 }

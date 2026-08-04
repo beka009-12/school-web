@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
-import { canAccessApp, isSessionValid } from "./auth-policy"
+import { UserRole } from "@/src/generated/prisma/client"
+import { getSessionEntryPath, isSessionValid } from "./auth-policy"
 
 test("accepts an active session with the current version", () => {
   expect(
@@ -19,10 +20,20 @@ test("rejects a session for an inactive account", () => {
   ).toBe(false)
 })
 
-test("allows a forced PIN change on the PIN endpoint", () => {
-  expect(canAccessApp({ mustChangePin: true }, "/api/profile/pin")).toBe(true)
+test("routes a forced PIN-change session to the dedicated flow", () => {
+  expect(
+    getSessionEntryPath({ mustChangePin: true, role: UserRole.TEACHER }),
+  ).toBe("/change-pin")
 })
 
-test("blocks attendance access until a forced PIN change is complete", () => {
-  expect(canAccessApp({ mustChangePin: true }, "/api/attendance/today")).toBe(false)
+test("routes active administrator sessions to the administrator dashboard", () => {
+  expect(
+    getSessionEntryPath({ mustChangePin: false, role: UserRole.ADMIN }),
+  ).toBe("/admin")
+})
+
+test("routes active teacher sessions to the teacher dashboard", () => {
+  expect(
+    getSessionEntryPath({ mustChangePin: false, role: UserRole.TEACHER }),
+  ).toBe("/")
 })

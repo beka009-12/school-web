@@ -3,7 +3,7 @@ import { z } from "zod"
 import bcrypt from "bcryptjs"
 import { UserRole } from "@/src/generated/prisma/client"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { issueSession } from "@/src/lib/session"
 
 const schema = z.object({
   phone: z.string().min(10).max(20),
@@ -25,10 +25,7 @@ export async function POST(request: Request) {
         update: { role: UserRole.ADMIN },
         create: { phone, firstName: "Admin", lastName: "School", role: UserRole.ADMIN },
       })
-      const session = await getSession()
-      session.userId = admin.id
-      session.sessionVersion = admin.sessionVersion
-      await session.save()
+      await issueSession({ userId: admin.id, sessionVersion: admin.sessionVersion })
       return NextResponse.json({ role: "admin" })
     }
 
@@ -43,10 +40,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
     }
 
-    const session = await getSession()
-    session.userId = user.id
-    session.sessionVersion = user.sessionVersion
-    await session.save()
+    await issueSession({ userId: user.id, sessionVersion: user.sessionVersion })
 
     return NextResponse.json({ role: user.role })
   } catch (error) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { issueSession } from "@/src/lib/session"
 
 const schema = z.object({
   phone:     z.string().min(10).max(20),
@@ -32,10 +32,7 @@ export async function POST(request: Request) {
       },
     })
 
-    const session = await getSession()
-    session.userId = user.id
-    session.sessionVersion = user.sessionVersion
-    await session.save()
+    await issueSession({ userId: user.id, sessionVersion: user.sessionVersion })
 
     return NextResponse.json(
       { id: user.id, firstName: user.firstName, lastName: user.lastName, role: user.role },
