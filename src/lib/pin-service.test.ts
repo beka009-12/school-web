@@ -14,7 +14,11 @@ interface PinChangeFixture {
   getIssuedSession: () => { userId: string; sessionVersion: number } | null
 }
 
-async function createFixture(): Promise<PinChangeFixture> {
+interface PinChangeFixtureOptions {
+  loseWriteRace?: boolean
+}
+
+async function createFixture(options: PinChangeFixtureOptions = {}): Promise<PinChangeFixture> {
   let account: PinChangeAccount = {
     id: "user-1",
     pin: await bcrypt.hash("1234", 4),
@@ -27,9 +31,22 @@ async function createFixture(): Promise<PinChangeFixture> {
 
   const repository: PinChangeRepository = {
     findAccount: async (userId) => (account.id === userId ? account : null),
-    updatePin: async (userId, pinHash) => {
-      if (account.id !== userId) {
-        throw new Error("Test account not found")
+    updatePin: async ({ userId, expectedSessionVersion, pinHash }) => {
+      if (options.loseWriteRace) {
+        account = {
+          ...account,
+          isActive: false,
+          sessionVersion: account.sessionVersion + 1,
+        }
+      }
+
+      if (
+        account.id !== userId ||
+        !account.isActive ||
+        !account.mustChangePin ||
+        account.sessionVersion !== expectedSessionVersion
+      ) {
+        return null
       }
 
       account = {
@@ -116,4 +133,26 @@ test("increments the version and updates the current session after a PIN change"
   expect(fixture.getAccount().mustChangePin).toBe(false)
   expect(fixture.getAccount().sessionVersion).toBe(3)
   expect(fixture.getIssuedSession()).toEqual({ userId: "user-1", sessionVersion: 3 })
+})
+
+test("rejects a lost conditional-write race without issuing a session", async () => {
+  const fixture = await createFixture({ loseWriteRace: true })
+
+  await expectApiError(
+    () =>
+      fixture.changePin(
+        { userId: "user-1", sessionVersion: 2 },
+        { currentPin: "1234", newPin: "5678", confirmPin: "5678" },
+      ),
+    {
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Unauthorized",
+    },
+  )
+
+  expect(fixture.getAccount().isActive).toBe(false)
+  expect(fixture.getAccount().sessionVersion).toBe(3)
+  expect(fixture.getAccount().mustChangePin).toBe(true)
+  expect(fixture.getIssuedSession()).toBeNull()
 })

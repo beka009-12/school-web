@@ -24,9 +24,17 @@ export interface PinChangeResult {
   sessionVersion: number
 }
 
+interface ConditionalPinUpdate {
+  userId: string
+  expectedSessionVersion: number
+  pinHash: string
+}
+
 export interface PinChangeRepository {
   findAccount: (userId: string) => Promise<PinChangeAccount | null>
-  updatePin: (userId: string, pinHash: string) => Promise<PinChangeResult & { id: string }>
+  updatePin: (
+    input: ConditionalPinUpdate,
+  ) => Promise<(PinChangeResult & { id: string }) | null>
 }
 
 export interface PinChangeServiceDependencies {
@@ -63,7 +71,17 @@ export function createPinChangeService(dependencies: PinChangeServiceDependencie
       }
 
       const newPinHash = await dependencies.hashPin(input.newPin)
-      return repository.updatePin(account.id, newPinHash)
+      const updatedAccount = await repository.updatePin({
+        userId: account.id,
+        expectedSessionVersion: account.sessionVersion,
+        pinHash: newPinHash,
+      })
+
+      if (!updatedAccount) {
+        throw new ApiError(401, "UNAUTHORIZED", "Unauthorized")
+      }
+
+      return updatedAccount
     })
 
     await dependencies.issueSession({
@@ -97,14 +115,26 @@ export const changePin = createPinChangeService({
             },
           })
         },
-        updatePin: async (userId, pinHash) => {
-          return transaction.user.update({
-            where: { id: userId },
+        updatePin: async ({ userId, expectedSessionVersion, pinHash }) => {
+          const result = await transaction.user.updateMany({
+            where: {
+              id: userId,
+              isActive: true,
+              mustChangePin: true,
+              sessionVersion: expectedSessionVersion,
+            },
             data: {
               pin: pinHash,
               mustChangePin: false,
               sessionVersion: { increment: 1 },
+              updatedAt: new Date(),
             },
+          })
+
+          if (result.count === 0) return null
+
+          return transaction.user.findUnique({
+            where: { id: userId },
             select: {
               id: true,
               role: true,
