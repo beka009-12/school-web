@@ -1,4 +1,5 @@
 import { test, expect } from "bun:test"
+import { Prisma } from "@/src/generated/prisma/client"
 import type { SchoolGeo } from "./geo"
 
 Object.assign(process.env, {
@@ -58,8 +59,17 @@ test("rejects non-finite GPS coordinates", () => {
   expect(geoReadingSchema.safeParse({ lat: 40.203969, lng: Number.NaN }).success).toBe(false)
 })
 
-test("maps a duplicate attendance database conflict to the stable response", async () => {
-  const response = checkInConflictResponse({ code: "P2002" })
+test("does not map a non-Prisma duplicate-shaped error", () => {
+  expect(checkInConflictResponse({ code: "P2002" })).toBeNull()
+})
+
+test("maps a Prisma duplicate attendance conflict to the stable response", async () => {
+  const response = checkInConflictResponse(
+    new Prisma.PrismaClientKnownRequestError("Duplicate attendance", {
+      code: "P2002",
+      clientVersion: "7.8.0",
+    }),
+  )
 
   expect(response).not.toBeNull()
   expect(response?.status).toBe(409)
