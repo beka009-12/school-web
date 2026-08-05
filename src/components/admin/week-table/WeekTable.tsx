@@ -127,6 +127,8 @@ export function WeekTable({ data }: WeekTableProps) {
     },
   ]
 
+  // TanStack Table returns non-memoizable functions; React Compiler intentionally skips this hook.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: rows,
     columns,
