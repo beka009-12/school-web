@@ -16,6 +16,7 @@ interface PinChangeFixture {
 
 interface PinChangeFixtureOptions {
   loseWriteRace?: boolean
+  mustChangePin?: boolean
 }
 
 async function createFixture(options: PinChangeFixtureOptions = {}): Promise<PinChangeFixture> {
@@ -24,7 +25,7 @@ async function createFixture(options: PinChangeFixtureOptions = {}): Promise<Pin
     pin: await bcrypt.hash("1234", 4),
     role: UserRole.TEACHER,
     isActive: true,
-    mustChangePin: true,
+    mustChangePin: options.mustChangePin ?? true,
     sessionVersion: 2,
   }
   let issuedSession: { userId: string; sessionVersion: number } | null = null
@@ -43,7 +44,6 @@ async function createFixture(options: PinChangeFixtureOptions = {}): Promise<Pin
       if (
         account.id !== userId ||
         !account.isActive ||
-        !account.mustChangePin ||
         account.sessionVersion !== expectedSessionVersion
       ) {
         return null
@@ -122,6 +122,21 @@ test("rejects an incorrect current PIN without changing account state", async ()
 
 test("increments the version and updates the current session after a PIN change", async () => {
   const fixture = await createFixture()
+
+  const result = await fixture.changePin(
+    { userId: "user-1", sessionVersion: 2 },
+    { currentPin: "1234", newPin: "5678", confirmPin: "5678" },
+  )
+
+  expect(result).toEqual({ role: UserRole.TEACHER, sessionVersion: 3 })
+  expect(await bcrypt.compare("5678", fixture.getAccount().pin ?? "")).toBe(true)
+  expect(fixture.getAccount().mustChangePin).toBe(false)
+  expect(fixture.getAccount().sessionVersion).toBe(3)
+  expect(fixture.getIssuedSession()).toEqual({ userId: "user-1", sessionVersion: 3 })
+})
+
+test("allows an active user to change their PIN and reissues only their current session", async () => {
+  const fixture = await createFixture({ mustChangePin: false })
 
   const result = await fixture.changePin(
     { userId: "user-1", sessionVersion: 2 },

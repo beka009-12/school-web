@@ -120,7 +120,6 @@ export const changePin = createPinChangeService({
             where: {
               id: userId,
               isActive: true,
-              mustChangePin: true,
               sessionVersion: expectedSessionVersion,
             },
             data: {
