@@ -1,14 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import axios from "axios"
 import { useTranslations } from "next-intl"
+import type { AxiosError } from "axios"
+import { useChangeProfilePin } from "@/src/api/generated/endpoints/profile/profile"
+import type { ErrorEnvelope } from "@/src/api/generated/models"
 import { PinInput } from "@/src/components/ui/pin-input/PinInput"
 import styles from "./change-pin-form.module.scss"
-
-interface ApiErrorResponse {
-  error?: { code?: string }
-}
 
 export function ChangePinForm() {
   const t = useTranslations("profile")
@@ -18,6 +16,7 @@ export function ChangePinForm() {
   const [message, setMessage] = useState("")
   const [isError, setIsError] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const changePinMutation = useChangeProfilePin<AxiosError<ErrorEnvelope>>()
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -26,15 +25,13 @@ export function ChangePinForm() {
     setIsSubmitting(true)
 
     try {
-      await axios.patch("/api/profile/pin", { currentPin, newPin, confirmPin })
+      await changePinMutation.mutateAsync({ data: { currentPin, newPin, confirmPin } })
       setCurrentPin("")
       setNewPin("")
       setConfirmPin("")
       setMessage(t("pinChanged"))
     } catch (error) {
-      const code = axios.isAxiosError<ApiErrorResponse>(error)
-        ? error.response?.data.error?.code
-        : undefined
+      const code = (error as AxiosError<ErrorEnvelope>).response?.data.error.code
       setIsError(true)
       setMessage(t(`errors.${code ?? "UNKNOWN"}`))
     } finally {

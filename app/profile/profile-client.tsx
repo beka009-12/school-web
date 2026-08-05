@@ -4,8 +4,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import axios from "axios"
 import { useTranslations } from "next-intl"
+import { useLogout } from "@/src/api/generated/endpoints/profile/profile"
 import type { ProfileResponse } from "@/src/features/profile/profile-types"
 import { ProfileCard } from "@/src/components/profile/profile-card/profile-card"
 import { ChangePinForm } from "@/src/components/profile/change-pin-form/change-pin-form"
@@ -20,25 +20,18 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [confirmingLogout, setConfirmingLogout] = useState(false)
-  const [logoutError, setLogoutError] = useState("")
-  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const { user } = initialProfile
   const homePath = user.role === "admin" ? "/admin" : "/"
 
-  const logout = async () => {
-    setIsLoggingOut(true)
-    setLogoutError("")
-
-    try {
-      await axios.post("/api/logout")
+  const logoutMutation = useLogout({
+    mutation: {
+      onSuccess: () => {
       queryClient.clear()
       router.replace("/login")
       router.refresh()
-    } catch {
-      setLogoutError(t("errors.LOGOUT_FAILED"))
-      setIsLoggingOut(false)
-    }
-  }
+      },
+    },
+  })
 
   return (
     <main className={styles.page}>
@@ -91,7 +84,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                     <button
                       className={styles.cancelButton}
                       type="button"
-                      disabled={isLoggingOut}
+                      disabled={logoutMutation.isPending}
                       onClick={() => setConfirmingLogout(false)}
                     >
                       {t("cancel")}
@@ -99,15 +92,15 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                     <button
                       className={styles.confirmButton}
                       type="button"
-                      disabled={isLoggingOut}
-                      onClick={logout}
+                      disabled={logoutMutation.isPending}
+                      onClick={() => logoutMutation.mutate()}
                     >
-                      {isLoggingOut ? t("loggingOut") : t("confirmLogout")}
+                      {logoutMutation.isPending ? t("loggingOut") : t("confirmLogout")}
                     </button>
                   </div>
                 </div>
               )}
-              {logoutError && <p className={styles.error} role="alert">{logoutError}</p>}
+              {logoutMutation.isError && <p className={styles.error} role="alert">{t("errors.LOGOUT_FAILED")}</p>}
             </div>
           </section>
         </div>

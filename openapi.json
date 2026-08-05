@@ -31,7 +31,147 @@
                 }
               }
             }
-          }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "423": { "$ref": "#/components/responses/Locked" }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "tags": ["profile"],
+        "operationId": "getProfile",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProfileResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/profile/pin": {
+      "patch": {
+        "tags": ["profile"],
+        "operationId": "changeProfilePin",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PinChangeRequest" } } } },
+        "responses": {
+          "200": { "description": "PIN changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PinChangeResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": ["profile"],
+        "operationId": "logout",
+        "responses": {
+          "204": { "description": "Logged out" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/admin/teachers": {
+      "get": {
+        "tags": ["admin-teachers"],
+        "operationId": "listTeachers",
+        "parameters": [
+          { "name": "query", "in": "query", "schema": { "type": "string", "maxLength": 100 } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "active", "inactive"], "default": "all" } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 25 } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherListResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["admin-teachers"],
+        "operationId": "createTeacher",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherInput" } } } },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateTeacherResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/admin/teachers/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "get": {
+        "tags": ["admin-teachers"],
+        "operationId": "getTeacher",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherDetail" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["admin-teachers"],
+        "operationId": "updateTeacher",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherUpdateInput" } } } },
+        "responses": {
+          "200": { "description": "Updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/admin/teachers/{id}/reset-pin": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "post": {
+        "tags": ["admin-teachers"], "operationId": "resetTeacherPin",
+        "responses": {
+          "200": { "description": "PIN reset", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TemporaryPinResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/teachers/{id}/activate": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "post": {
+        "tags": ["admin-teachers"], "operationId": "activateTeacher",
+        "responses": {
+          "200": { "description": "Activated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/teachers/{id}/deactivate": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "post": {
+        "tags": ["admin-teachers"], "operationId": "deactivateTeacher",
+        "responses": {
+          "200": { "description": "Deactivated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherResponse" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/admin/teachers/{id}/attendance": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "from", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } },
+        { "name": "to", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+      ],
+      "get": {
+        "tags": ["admin-teachers"], "operationId": "getTeacherAttendance",
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeacherAttendanceResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" }, "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
     },
@@ -157,7 +297,26 @@
     }
   },
   "components": {
+    "responses": {
+      "BadRequest": { "description": "Invalid request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+      "Unauthorized": { "description": "Unauthorized", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+      "Forbidden": { "description": "Forbidden", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+      "NotFound": { "description": "Not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+      "Conflict": { "description": "Conflict", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } },
+      "Locked": { "description": "Account locked", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorEnvelope" } } } }
+    },
     "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "required": [
@@ -191,6 +350,124 @@
             "type": "boolean"
           }
         }
+      },
+      "ProfileUser": {
+        "type": "object",
+        "required": ["id", "phone", "firstName", "lastName", "role", "isActive", "mustChangePin"],
+        "properties": {
+          "id": { "type": "string" },
+          "phone": { "type": "string" },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "role": { "type": "string", "enum": ["teacher", "admin"] },
+          "isActive": { "type": "boolean" },
+          "mustChangePin": { "type": "boolean" }
+        }
+      },
+      "ProfileResponse": {
+        "type": "object", "required": ["user"],
+        "properties": { "user": { "$ref": "#/components/schemas/ProfileUser" } }
+      },
+      "PinChangeRequest": {
+        "type": "object", "required": ["currentPin", "newPin", "confirmPin"],
+        "properties": {
+          "currentPin": { "type": "string", "pattern": "^\\d{4}$" },
+          "newPin": { "type": "string", "pattern": "^\\d{4}$" },
+          "confirmPin": { "type": "string", "pattern": "^\\d{4}$" }
+        }
+      },
+      "PinChangeResponse": {
+        "type": "object", "required": ["redirectTo"],
+        "properties": { "redirectTo": { "type": "string", "enum": ["/", "/admin"] } }
+      },
+      "SafeTeacher": {
+        "type": "object",
+        "required": ["id", "phone", "firstName", "lastName", "role", "isActive", "mustChangePin", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" }, "phone": { "type": "string" },
+          "firstName": { "type": "string" }, "lastName": { "type": "string" },
+          "role": { "type": "string", "enum": ["teacher"] },
+          "isActive": { "type": "boolean" }, "mustChangePin": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TeacherInput": {
+        "type": "object", "required": ["phone", "firstName", "lastName"],
+        "properties": {
+          "phone": { "type": "string", "pattern": "^\\+996\\d{9}$" },
+          "firstName": { "type": "string", "minLength": 1, "maxLength": 50 },
+          "lastName": { "type": "string", "minLength": 1, "maxLength": 50 }
+        }
+      },
+      "TeacherUpdateInput": {
+        "type": "object", "minProperties": 1,
+        "properties": {
+          "phone": { "type": "string", "pattern": "^\\+996\\d{9}$" },
+          "firstName": { "type": "string", "minLength": 1, "maxLength": 50 },
+          "lastName": { "type": "string", "minLength": 1, "maxLength": 50 }
+        }
+      },
+      "TeacherListResponse": {
+        "type": "object", "required": ["items", "nextCursor"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/SafeTeacher" } },
+          "nextCursor": { "type": "string", "nullable": true }
+        }
+      },
+      "CreateTeacherResponse": {
+        "type": "object", "required": ["teacher", "temporaryPin"],
+        "properties": {
+          "teacher": { "$ref": "#/components/schemas/SafeTeacher" },
+          "temporaryPin": { "type": "string", "pattern": "^\\d{4}$", "writeOnly": true }
+        }
+      },
+      "TeacherResponse": {
+        "type": "object", "required": ["teacher"],
+        "properties": { "teacher": { "$ref": "#/components/schemas/SafeTeacher" } }
+      },
+      "TemporaryPinResponse": {
+        "type": "object", "required": ["temporaryPin"],
+        "properties": { "temporaryPin": { "type": "string", "pattern": "^\\d{4}$", "writeOnly": true } }
+      },
+      "TeacherTodaySummary": {
+        "type": "object",
+        "required": ["checkInAt", "checkOutAt", "workedMinutes", "status", "geoStatus"],
+        "properties": {
+          "checkInAt": { "type": "string", "format": "date-time", "nullable": true },
+          "checkOutAt": { "type": "string", "format": "date-time", "nullable": true },
+          "workedMinutes": { "type": "integer", "nullable": true },
+          "status": { "type": "string", "nullable": true },
+          "geoStatus": { "type": "string", "nullable": true }
+        }
+      },
+      "TeacherDetail": {
+        "type": "object", "required": ["teacher", "today", "summary30Days"],
+        "properties": {
+          "teacher": { "$ref": "#/components/schemas/SafeTeacher" },
+          "today": { "nullable": true, "allOf": [{ "$ref": "#/components/schemas/TeacherTodaySummary" }] },
+          "summary30Days": {
+            "type": "object", "required": ["presentDays", "totalMinutes"],
+            "properties": { "presentDays": { "type": "integer" }, "totalMinutes": { "type": "integer" } }
+          }
+        }
+      },
+      "TeacherAttendanceRecord": {
+        "type": "object",
+        "required": ["date", "checkInAt", "checkOutAt", "workedMinutes", "status", "geoStatus", "geoDistanceM", "geoAccuracyM"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "checkInAt": { "type": "string", "format": "date-time", "nullable": true },
+          "checkOutAt": { "type": "string", "format": "date-time", "nullable": true },
+          "workedMinutes": { "type": "integer", "nullable": true },
+          "status": { "type": "string" }, "geoStatus": { "type": "string", "nullable": true },
+          "geoDistanceM": { "type": "integer", "nullable": true },
+          "geoAccuracyM": { "type": "integer", "nullable": true }
+        }
+      },
+      "TeacherAttendanceResponse": {
+        "type": "object", "required": ["items"],
+        "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/TeacherAttendanceRecord" } } }
       },
       "AttendanceRecord": {
         "type": "object",

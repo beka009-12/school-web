@@ -2,47 +2,29 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import axios from "axios"
+import { useQueryClient } from "@tanstack/react-query"
+import type { AxiosError } from "axios"
 import { useTranslations } from "next-intl"
+import {
+  getGetTeacherQueryKey,
+  getListTeachersQueryKey,
+  useActivateTeacher,
+  useDeactivateTeacher,
+  useGetTeacher,
+  useResetTeacherPin,
+  useUpdateTeacher,
+} from "@/src/api/generated/endpoints/admin-teachers/admin-teachers"
+import type { ErrorEnvelope, TeacherDetail } from "@/src/api/generated/models"
 import { TeacherForm, type TeacherFormValues } from "@/src/components/admin/teacher-form/teacher-form"
 import { TemporaryPinDialog } from "@/src/components/admin/temporary-pin-dialog/temporary-pin-dialog"
 import { TeacherAttendance } from "@/src/components/admin/teacher-attendance/teacher-attendance"
 import styles from "./page.module.scss"
 
-interface TeacherView {
-  id: string
-  phone: string
-  firstName: string
-  lastName: string
-  role: "teacher"
-  isActive: boolean
-  mustChangePin: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-interface TodayView {
-  checkInAt: string | null
-  checkOutAt: string | null
-  workedMinutes: number | null
-  status: string | null
-  geoStatus: string | null
-}
-
-export interface TeacherDetailView {
-  teacher: TeacherView
-  today: TodayView | null
-  summary30Days: { presentDays: number; totalMinutes: number }
-}
+export type TeacherDetailView = TeacherDetail
 
 interface TeacherDetailClientProps {
   teacherId: string
   initialDetail: TeacherDetailView
-}
-
-interface ApiErrorBody {
-  error?: { code?: string }
 }
 
 function formatMinutes(minutes: number): string {
@@ -56,41 +38,44 @@ export function TeacherDetailClient({ teacherId, initialDetail }: TeacherDetailC
   const [confirmAction, setConfirmAction] = useState<"reset" | "deactivate" | "activate" | null>(null)
   const [temporaryPin, setTemporaryPin] = useState<string | null>(null)
 
-  const detailQuery = useQuery({
-    queryKey: ["admin-teacher", teacherId],
-    queryFn: async () => (await axios.get<TeacherDetailView>(`/api/admin/teachers/${teacherId}`)).data,
-    initialData: initialDetail,
-    retry: false,
+  const detailQuery = useGetTeacher(teacherId, {
+    query: { initialData: initialDetail, retry: false },
   })
 
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-teacher", teacherId] })
-    await queryClient.invalidateQueries({ queryKey: ["admin-teachers"] })
+    await queryClient.invalidateQueries({ queryKey: getGetTeacherQueryKey(teacherId) })
+    await queryClient.invalidateQueries({ queryKey: getListTeachersQueryKey() })
   }
 
-  const editMutation = useMutation({
-    mutationFn: async (values: TeacherFormValues) => axios.patch(`/api/admin/teachers/${teacherId}`, values),
-    onSuccess: async () => { setShowEdit(false); await refresh() },
+  const editMutation = useUpdateTeacher<AxiosError<ErrorEnvelope>>({
+    mutation: { onSuccess: async () => { setShowEdit(false); await refresh() } },
   })
 
-  const actionMutation = useMutation({
-    mutationFn: async (action: "reset" | "deactivate" | "activate") => {
-      const path = action === "reset" ? "reset-pin" : action
-      const { data } = await axios.post<{ temporaryPin?: string }>(`/api/admin/teachers/${teacherId}/${path}`)
-      return { action, temporaryPin: data.temporaryPin }
-    },
-    onSuccess: async ({ temporaryPin: nextPin }) => {
+  const resetMutation = useResetTeacherPin<AxiosError<ErrorEnvelope>>({
+    mutation: { onSuccess: async (data) => {
       setConfirmAction(null)
-      if (nextPin) setTemporaryPin(nextPin)
+      setTemporaryPin(data.temporaryPin)
       await refresh()
-    },
+    } },
+  })
+  const activateMutation = useActivateTeacher<AxiosError<ErrorEnvelope>>({
+    mutation: { onSuccess: async () => { setConfirmAction(null); await refresh() } },
+  })
+  const deactivateMutation = useDeactivateTeacher<AxiosError<ErrorEnvelope>>({
+    mutation: { onSuccess: async () => { setConfirmAction(null); await refresh() } },
   })
 
   const detail = detailQuery.data
   const teacher = detail.teacher
-  const apiCode = axios.isAxiosError<ApiErrorBody>(editMutation.error)
-    ? editMutation.error.response?.data.error?.code
-    : undefined
+  const apiCode = editMutation.error?.response?.data.error.code
+  const actionPending = resetMutation.isPending || activateMutation.isPending || deactivateMutation.isPending
+  const actionError = resetMutation.isError || activateMutation.isError || deactivateMutation.isError
+
+  const runConfirmedAction = () => {
+    if (confirmAction === "reset") resetMutation.mutate({ id: teacherId })
+    if (confirmAction === "activate") activateMutation.mutate({ id: teacherId })
+    if (confirmAction === "deactivate") deactivateMutation.mutate({ id: teacherId })
+  }
 
   return (
     <main className={styles.page}>
@@ -138,7 +123,7 @@ export function TeacherDetailClient({ teacherId, initialDetail }: TeacherDetailC
               isSubmitting={editMutation.isPending}
               apiError={apiCode}
               onCancel={() => setShowEdit(false)}
-              onSubmit={(values) => editMutation.mutateAsync(values)}
+              onSubmit={(values: TeacherFormValues) => editMutation.mutateAsync({ id: teacherId, data: values })}
             />
           </section>
         </div>
@@ -150,12 +135,12 @@ export function TeacherDetailClient({ teacherId, initialDetail }: TeacherDetailC
             <h2 id="confirm-title">{t(`confirm.${confirmAction}.title`)}</h2>
             <p>{t(`confirm.${confirmAction}.text`)}</p>
             <div>
-              <button type="button" disabled={actionMutation.isPending} onClick={() => setConfirmAction(null)}>{t("cancel")}</button>
-              <button className={confirmAction === "deactivate" ? styles.confirmDanger : styles.confirmPrimary} type="button" disabled={actionMutation.isPending} onClick={() => actionMutation.mutate(confirmAction)}>
-                {actionMutation.isPending ? t("saving") : t(`confirm.${confirmAction}.action`)}
+              <button type="button" disabled={actionPending} onClick={() => setConfirmAction(null)}>{t("cancel")}</button>
+              <button className={confirmAction === "deactivate" ? styles.confirmDanger : styles.confirmPrimary} type="button" disabled={actionPending} onClick={runConfirmedAction}>
+                {actionPending ? t("saving") : t(`confirm.${confirmAction}.action`)}
               </button>
             </div>
-            {actionMutation.isError && <p className={styles.error} role="alert">{t("actionError")}</p>}
+            {actionError && <p className={styles.error} role="alert">{t("actionError")}</p>}
           </section>
         </div>
       )}

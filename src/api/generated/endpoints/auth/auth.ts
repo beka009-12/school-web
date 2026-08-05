@@ -15,8 +15,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BadRequestResponse,
+  ForbiddenResponse,
+  LockedResponse,
   LoginRequest,
-  LoginResponse
+  LoginResponse,
+  UnauthorizedResponse
 } from '../../models';
 
 import { customInstance } from '../../../index';
@@ -41,7 +45,7 @@ export const login = (
 
 
 
-export const getLoginMutationOptions = <TError = unknown,
+export const getLoginMutationOptions = <TError = BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | LockedResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: LoginRequest}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: LoginRequest}, TContext> => {
 
@@ -70,9 +74,9 @@ const {mutation: mutationOptions} = options ?
 
     export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
     export type LoginMutationBody = LoginRequest
-    export type LoginMutationError = unknown
+    export type LoginMutationError = BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | LockedResponse
 
-    export const useLogin = <TError = unknown,
+    export const useLogin = <TError = BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | LockedResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: LoginRequest}, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof login>>,

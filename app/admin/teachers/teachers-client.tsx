@@ -3,33 +3,20 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import axios from "axios"
+import { useQueryClient } from "@tanstack/react-query"
+import type { AxiosError } from "axios"
 import { useTranslations } from "next-intl"
+import {
+  getListTeachersQueryKey,
+  useCreateTeacher,
+  useListTeachers,
+} from "@/src/api/generated/endpoints/admin-teachers/admin-teachers"
+import type { ErrorEnvelope } from "@/src/api/generated/models"
 import { TeacherForm, type TeacherFormValues } from "@/src/components/admin/teacher-form/teacher-form"
 import { TemporaryPinDialog } from "@/src/components/admin/temporary-pin-dialog/temporary-pin-dialog"
 import styles from "./page.module.scss"
 
 type TeacherStatus = "all" | "active" | "inactive"
-
-interface TeacherListItem {
-  id: string
-  phone: string
-  firstName: string
-  lastName: string
-  isActive: boolean
-  mustChangePin: boolean
-}
-
-interface TeacherListResponse {
-  items: TeacherListItem[]
-  nextCursor: string | null
-}
-
-interface CreateTeacherResponse {
-  teacher: TeacherListItem
-  temporaryPin: string
-}
 
 interface TeachersClientProps {
   initialStatus: TeacherStatus
@@ -50,29 +37,18 @@ export function TeachersClient({ initialStatus }: TeachersClientProps) {
     return () => window.clearTimeout(timeout)
   }, [search])
 
-  const teachersQuery = useQuery({
-    queryKey: ["admin-teachers", debouncedSearch, status],
-    queryFn: async () => {
-      const { data } = await axios.get<TeacherListResponse>("/api/admin/teachers", {
-        params: {
-          query: debouncedSearch || undefined,
-          status,
-        },
-      })
-      return data
-    },
-    retry: false,
-  })
+  const teachersQuery = useListTeachers(
+    { query: debouncedSearch || undefined, status },
+    { query: { retry: false } },
+  )
 
-  const createMutation = useMutation({
-    mutationFn: async (values: TeacherFormValues) => {
-      const { data } = await axios.post<CreateTeacherResponse>("/api/admin/teachers", values)
-      return data
-    },
-    onSuccess: async (data) => {
-      await queryClient.invalidateQueries({ queryKey: ["admin-teachers"] })
+  const createMutation = useCreateTeacher<AxiosError<ErrorEnvelope>>({
+    mutation: {
+      onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: getListTeachersQueryKey() })
       setShowCreate(false)
       setTemporaryPin(data.temporaryPin)
+      },
     },
   })
 
@@ -149,11 +125,9 @@ export function TeachersClient({ initialStatus }: TeachersClientProps) {
             <TeacherForm
               submitLabel={t("create")}
               isSubmitting={createMutation.isPending}
-              apiError={axios.isAxiosError(createMutation.error)
-                ? createMutation.error.response?.data?.error?.code
-                : undefined}
+              apiError={createMutation.error?.response?.data.error.code}
               onCancel={() => setShowCreate(false)}
-              onSubmit={(values) => createMutation.mutateAsync(values)}
+              onSubmit={(values: TeacherFormValues) => createMutation.mutateAsync({ data: values })}
             />
           </section>
         </div>

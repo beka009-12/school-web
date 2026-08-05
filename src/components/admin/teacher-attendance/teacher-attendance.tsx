@@ -1,22 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
 import { addDays, format, startOfWeek } from "date-fns"
 import { useLocale, useTranslations } from "next-intl"
+import { useGetTeacherAttendance } from "@/src/api/generated/endpoints/admin-teachers/admin-teachers"
 import styles from "./teacher-attendance.module.scss"
-
-interface AttendanceItem {
-  date: string
-  checkInAt: string | null
-  checkOutAt: string | null
-  workedMinutes: number | null
-  status: string
-  geoStatus: string | null
-  geoDistanceM: number | null
-  geoAccuracyM: number | null
-}
 
 interface TeacherAttendanceProps { teacherId: string }
 
@@ -45,11 +33,11 @@ export function TeacherAttendance({ teacherId }: TeacherAttendanceProps) {
   const from = format(base, "yyyy-MM-dd")
   const to = format(addDays(base, 6), "yyyy-MM-dd")
 
-  const attendanceQuery = useQuery({
-    queryKey: ["teacher-attendance", teacherId, from, to],
-    queryFn: async () => (await axios.get<{ items: AttendanceItem[] }>(`/api/admin/teachers/${teacherId}/attendance`, { params: { from, to } })).data,
-    retry: false,
-  })
+  const attendanceQuery = useGetTeacherAttendance(
+    teacherId,
+    { from, to },
+    { query: { retry: false } },
+  )
 
   return (
     <section className={styles.panel} aria-labelledby="attendance-title">
