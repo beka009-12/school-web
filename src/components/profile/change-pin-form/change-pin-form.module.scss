@@ -1,0 +1,44 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.submit {
+  min-height: 50px;
+  border: none;
+  border-radius: 14px;
+  background: var(--color-text);
+  color: var(--color-ink-fg);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+
+  &:hover:not(:disabled) {
+    background: var(--color-ink-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.success,
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.success {
+  color: var(--color-success, #26734d);
+}
+
+.error {
+  color: var(--color-error);
+}

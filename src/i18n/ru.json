@@ -78,6 +78,38 @@
     "workedHours": "Отработано {hours}ч {minutes}м",
     "dayOff": "Выходной — отдыхайте 🌿"
   },
+  "profile": {
+    "title": "Профиль",
+    "account": "Личный кабинет",
+    "back": "Назад",
+    "openProfile": "Открыть профиль",
+    "teacherRole": "Учитель",
+    "directorRole": "Директор",
+    "phone": "Номер телефона",
+    "active": "Аккаунт активен",
+    "security": "Безопасность",
+    "securityHint": "Меняйте PIN, если его мог узнать кто-то ещё.",
+    "changePin": "Изменить PIN",
+    "currentPin": "Текущий PIN",
+    "newPin": "Новый PIN",
+    "confirmPin": "Повторите новый PIN",
+    "pinChanged": "PIN успешно изменён.",
+    "saving": "Сохраняем…",
+    "logout": "Выйти из аккаунта",
+    "logoutConfirm": "Завершить текущий сеанс на этом устройстве?",
+    "confirmLogout": "Да, выйти",
+    "loggingOut": "Выходим…",
+    "cancel": "Отмена",
+    "errors": {
+      "INVALID_CURRENT_PIN": "Текущий PIN указан неверно.",
+      "VALIDATION_ERROR": "Проверьте PIN-коды и повторите попытку.",
+      "UNAUTHORIZED": "Сессия недействительна. Войдите снова.",
+      "ACCOUNT_INACTIVE": "Аккаунт отключён директором.",
+      "SESSION_CHANGED": "Сессия изменилась. Войдите снова.",
+      "LOGOUT_FAILED": "Не удалось выйти. Попробуйте ещё раз.",
+      "UNKNOWN": "Не удалось изменить PIN. Попробуйте ещё раз."
+    }
+  },
   "admin": {
     "title": "Директор / Завуч",
     "school": "Школа Мамат Юсупова №12",

@@ -70,6 +70,17 @@
   font-weight: 700;
   font-size: 0.71875rem;
   flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
 /* ── Main ─────────────────────────────── */

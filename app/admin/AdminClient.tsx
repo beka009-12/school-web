@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { parseISO, format, isSameMonth } from "date-fns"
@@ -22,6 +23,7 @@ function weekLabel(start?: string, end?: string): string {
 
 export function AdminClient() {
   const t = useTranslations("admin")
+  const profileT = useTranslations("profile")
   const [offset, setOffset] = useState(0)
   const { data, isLoading } = useGetAdminWeek({ offset })
   const { data: meData } = useMe()
@@ -44,7 +46,9 @@ export function AdminClient() {
               {user.firstName} {user.lastName} · {t("role")}
             </span>
           )}
-          <div className={scss.avatar}>{initials}</div>
+          <Link className={scss.avatar} href="/profile" aria-label={profileT("openProfile")}>
+            {initials}
+          </Link>
         </div>
       </div>
 

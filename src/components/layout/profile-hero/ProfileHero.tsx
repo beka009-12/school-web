@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
@@ -13,6 +14,7 @@ const LOCALES = [
 
 export function ProfileHero() {
   const t      = useTranslations("dashboard")
+  const profileT = useTranslations("profile")
   const locale = useLocale()
   const { data: meData } = useMe()
 
@@ -64,7 +66,9 @@ export function ProfileHero() {
               </button>
             ))}
           </div>
-          <div className={scss.avatar}>{initials}</div>
+          <Link className={scss.avatar} href="/profile" aria-label={profileT("openProfile")}>
+            {initials}
+          </Link>
         </div>
       </div>
     </div>

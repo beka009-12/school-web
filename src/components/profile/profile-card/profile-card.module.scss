@@ -1,0 +1,106 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  min-height: 390px;
+  padding: 34px;
+  border-radius: 24px;
+  background: var(--color-text);
+  color: var(--color-ink-fg);
+  box-shadow: var(--shadow-md);
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: -44px;
+    bottom: -52px;
+    width: 170px;
+    height: 170px;
+    border: 38px solid rgb(255 229 83 / 13%);
+    border-radius: 50%;
+  }
+}
+
+.binding {
+  position: absolute;
+  top: 0;
+  left: 34px;
+  width: 42px;
+  height: 8px;
+  border-radius: 0 0 8px 8px;
+  background: var(--color-accent);
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 8%);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.identity {
+  margin-top: 38px;
+
+  h2 {
+    margin: 9px 0 0;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.15rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+}
+
+.role {
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.details {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-4);
+  margin: 44px 0 0;
+
+  div {
+    display: grid;
+    gap: 4px;
+  }
+
+  dt {
+    color: rgb(255 255 255 / 48%);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px rgb(255 229 83 / 12%);
+  }
+}
