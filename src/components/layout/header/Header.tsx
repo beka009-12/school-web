@@ -1,6 +1,7 @@
 "use client"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslations, useLocale } from "next-intl"
+import { applyLocale } from "@/src/lib/client-locale"
 import scss from "./Header.module.scss"
 
 const LOCALES = [
@@ -33,8 +34,7 @@ export function Header({ heroRef }: HeaderProps) {
 
   const switchLocale = (code: string) => {
     if (code === locale) return
-    document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000`
-    window.location.reload()
+    applyLocale(code)
   }
 
   return (

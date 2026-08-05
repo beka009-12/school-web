@@ -9,10 +9,10 @@ export default async function HomePage() {
     const user = await requireUser()
 
     if (user.role === UserRole.ADMIN) redirect("/admin")
-
-    return <HomeClient />
   } catch (error) {
     if (error instanceof ApiError) redirect("/login")
     throw error
   }
+
+  return <HomeClient />
 }

@@ -118,8 +118,10 @@ test("returns and logs only a non-sensitive generic error classification", async
 })
 
 test("requires complete school geo configuration in production", () => {
-  const { SCHOOL_LAT, SCHOOL_LNG, SCHOOL_RADIUS_M, ...environmentWithoutSchoolGeo } =
-    testEnvironment
+  const environmentWithoutSchoolGeo = { ...testEnvironment }
+  delete environmentWithoutSchoolGeo.SCHOOL_LAT
+  delete environmentWithoutSchoolGeo.SCHOOL_LNG
+  delete environmentWithoutSchoolGeo.SCHOOL_RADIUS_M
 
   expect(() =>
     parseEnv({ ...environmentWithoutSchoolGeo, NODE_ENV: "production" }),

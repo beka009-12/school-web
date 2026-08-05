@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { useMe } from "@/src/api/use-me"
+import { applyLocale } from "@/src/lib/client-locale"
 import scss from "./ProfileHero.module.scss"
 
 const LOCALES = [
@@ -31,8 +32,7 @@ export function ProfileHero() {
 
   const switchLocale = (code: string) => {
     if (code === locale) return
-    document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000`
-    window.location.reload()
+    applyLocale(code)
   }
 
   return (

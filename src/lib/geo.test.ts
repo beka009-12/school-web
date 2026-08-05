@@ -11,7 +11,7 @@ Object.assign(process.env, {
 })
 
 const { evaluateGeo, geoReadingSchema } = await import("./geo")
-const { checkInConflictResponse } = await import("../../app/api/attendance/check-in/route")
+const { checkInConflictResponse } = await import("./check-in-conflict")
 
 const school: SchoolGeo = { lat: 40.203969, lng: 71.684929, radiusM: 200 }
 
