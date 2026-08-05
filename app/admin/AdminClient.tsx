@@ -81,6 +81,9 @@ export function AdminClient() {
           )}
 
           <div className={scss.actions}>
+            <Link className={scss.teachersLink} href="/admin/teachers">
+              {t("teachers")}
+            </Link>
             {data && <ExcelButton data={data} />}
           </div>
         </div>

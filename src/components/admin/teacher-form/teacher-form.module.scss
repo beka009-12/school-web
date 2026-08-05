@@ -1,0 +1,10 @@
+.form { display: grid; gap: 16px; }
+.form label { display: grid; gap: 7px; color: var(--color-muted); font-size: .78rem; font-weight: 700; }
+.form input, .input { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-bg); color: var(--color-text); font: inherit; }
+.form input:focus { outline: 3px solid rgb(255 229 83 / 35%); border-color: var(--color-accent-deep); }
+.error { margin: 0; color: var(--color-error); font-size: .8rem; }
+.actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+.cancel, .submit { min-height: 44px; padding: 0 17px; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 750; }
+.cancel { border: 1px solid var(--color-border); background: transparent; color: var(--color-text); }
+.submit { border: 0; background: var(--color-text); color: var(--color-ink-fg); }
+.cancel:disabled, .submit:disabled { cursor: not-allowed; opacity: .55; }
