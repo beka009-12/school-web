@@ -10,6 +10,17 @@ export function isLocked(lockedUntil: Date | null, now: Date): boolean {
   return lockedUntil !== null && lockedUntil > now
 }
 
+export function getEffectiveFailureState(
+  state: LoginFailureState,
+  now: Date,
+): LoginFailureState {
+  if (state.lockedUntil !== null && !isLocked(state.lockedUntil, now)) {
+    return resetFailureState()
+  }
+
+  return state
+}
+
 export function nextFailureState(
   attempts: number,
   now: Date,

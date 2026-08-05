@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import {
+  getEffectiveFailureState,
   isLocked,
   nextFailureState,
   resetFailureState,
@@ -16,6 +17,21 @@ test("does not keep an account locked at the exact 15-minute boundary", () => {
   const lockExpiry = new Date("2026-08-04T09:15:00.000Z")
 
   expect(isLocked(lockExpiry, lockExpiry)).toBe(false)
+})
+
+test("resets an expired lock before recording another failed login", () => {
+  expect(
+    getEffectiveFailureState(
+      {
+        failedLoginAttempts: 5,
+        lockedUntil: new Date("2026-08-04T09:00:00.000Z"),
+      },
+      now,
+    ),
+  ).toEqual({
+    failedLoginAttempts: 0,
+    lockedUntil: null,
+  })
 })
 
 test("records failures below the lockout threshold without a lock", () => {
