@@ -26,6 +26,7 @@ const {
   getSessionEntryRedirect,
   requireAdmin,
   requireIdentityUser,
+  requireLogoutUser,
   requirePinChangeUser,
   requireUser,
 } = createAuthorizer({
@@ -134,6 +135,13 @@ test("allows a forced PIN change through the named PIN-change guard", async () =
   setAuthenticatedUser(user)
 
   await expect(requirePinChangeUser()).resolves.toEqual(user)
+})
+
+test("allows a forced PIN-change user to log out through the named logout guard", async () => {
+  const user = createUser({ mustChangePin: true })
+  setAuthenticatedUser(user)
+
+  await expect(requireLogoutUser()).resolves.toEqual(user)
 })
 
 test("treats a missing cookie as an unauthenticated session entry", async () => {
