@@ -5,16 +5,7 @@ import { requireUser } from "@/src/lib/auth"
 import { errorResponse } from "@/src/lib/api-error"
 import { getTodayRange } from "@/src/lib/date-helpers"
 import { getTodayInfo } from "@/src/lib/work-calendar"
-import { getSchoolGeo, evaluateGeo, type GeoReading } from "@/src/lib/geo"
-
-const geoSchema = z
-  .object({
-    lat: z.number().min(-90).max(90),
-    lng: z.number().min(-180).max(180),
-    accuracy: z.number().min(0).optional(),
-  })
-  .partial()
-  .nullable()
+import { evaluateGeo, geoReadingSchema, getSchoolGeo, type GeoReading } from "@/src/lib/geo"
 
 interface GeoFields {
   geoLat?: number
@@ -22,6 +13,19 @@ interface GeoFields {
   geoAccuracyM?: number | null
   geoDistanceM?: number
   geoStatus?: string
+}
+
+export function checkInConflictResponse(error: unknown): NextResponse | null {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  ) {
+    return NextResponse.json({ error: "ALREADY_CHECKED_IN" }, { status: 409 })
+  }
+
+  return null
 }
 
 export async function POST(request: Request) {
@@ -33,10 +37,10 @@ export async function POST(request: Request) {
     }
 
     const raw = await request.json().catch(() => null)
-    const geo = geoSchema.parse(raw)
+    const geo = geoReadingSchema.parse(raw)
 
     // Гео — жёсткая проверка: вне радиуса или без координат отметка блокируется.
-    // Источник правды — сервер; при отсутствии конфигурации школы проверка отключена.
+    // В production конфигурация обязательна и валидируется при запуске приложения.
     const school = getSchoolGeo()
     const geoFields: GeoFields = {}
     if (!school) {
@@ -68,25 +72,25 @@ export async function POST(request: Request) {
     const { date } = getTodayRange()
     const now = new Date()
 
-    const existing = await prisma.attendance.findUnique({
-      where: { userId_date: { userId: user.id, date } },
-    })
+    try {
+      const record = await prisma.attendance.create({
+        data: {
+          userId: user.id,
+          date,
+          checkInAt: now,
+          status: "open",
+          ...geoFields,
+        },
+      })
 
-    if (existing) {
-      return NextResponse.json({ error: "Already checked in today" }, { status: 409 })
+      return NextResponse.json({ record }, { status: 201 })
+    } catch (error) {
+      const conflictResponse = checkInConflictResponse(error)
+
+      if (conflictResponse) return conflictResponse
+
+      throw error
     }
-
-    const record = await prisma.attendance.create({
-      data: {
-        userId: user.id,
-        date,
-        checkInAt: now,
-        status: "open",
-        ...geoFields,
-      },
-    })
-
-    return NextResponse.json({ record }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 })
