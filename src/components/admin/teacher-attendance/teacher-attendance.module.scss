@@ -1,0 +1,7 @@
+.panel { padding: 22px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-bg); }
+.panel > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }.panel h2 { margin: 0; font-size: 1rem; }.panel header p { margin: 5px 0 0; color: var(--color-muted); font-size: .76rem; }
+.nav { display: flex; align-items: center; gap: 5px; padding: 3px; border-radius: 11px; background: var(--color-border-soft); }.nav button { width: 34px; height: 34px; border: 0; border-radius: 8px; background: var(--color-bg); cursor: pointer; }.nav button:disabled { opacity: .4; }.nav span { padding: 0 8px; font-size: .7rem; font-weight: 700; }
+.tableWrap { overflow-x: auto; } .tableWrap table { width: 100%; border-collapse: collapse; font-size: .8rem; }.tableWrap th, .tableWrap td { padding: 12px 10px; border-top: 1px solid var(--color-border-soft); text-align: left; white-space: nowrap; }.tableWrap th { color: var(--color-muted); font-size: .68rem; text-transform: uppercase; }
+.geoOk, .geoNone { padding: 5px 8px; border-radius: var(--radius-pill); font-size: .68rem; font-weight: 700; }.geoOk { color: #236347; background: #e4f4ea; }.geoNone { color: var(--color-muted); background: var(--color-border-soft); }
+.state, .error { padding: 24px; text-align: center; color: var(--color-muted); }.error { color: var(--color-error); }
+@media (max-width: 680px) { .panel > header { align-items: stretch; flex-direction: column; }.nav { justify-content: space-between; } }

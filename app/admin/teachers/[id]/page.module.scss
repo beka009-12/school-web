@@ -1,0 +1,26 @@
+.page { min-height: 100dvh; padding: 30px 22px 70px; background: #f4f3ef; }
+.shell { width: min(100%, 980px); margin: 0 auto; }
+.back { display: inline-block; margin-bottom: 26px; color: var(--color-muted); text-decoration: none; font-size: .86rem; font-weight: 650; }
+.hero { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 26px; border-radius: 24px; background: var(--color-text); color: var(--color-ink-fg); box-shadow: var(--shadow-md); }
+.initials { width: 78px; height: 78px; display: grid; place-items: center; border-radius: 23px; background: var(--color-accent); color: var(--color-text); font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; text-transform: uppercase; }
+.heroIdentity h1 { margin: 7px 0 4px; color: inherit; font-family: var(--font-display); font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: -.035em; }
+.heroIdentity p { margin: 0; color: rgb(255 255 255 / 58%); }
+.active, .inactive { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.active { color: var(--color-accent); } .inactive { color: #c9c7bf; }
+.editButton { min-height: 44px; padding: 0 16px; border: 1px solid rgb(255 255 255 / 20%); border-radius: 12px; background: transparent; color: inherit; cursor: pointer; font: inherit; font-weight: 700; }
+.summaryGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.summaryGrid article { padding: 18px; border: 1px solid var(--color-border); border-radius: 17px; background: var(--color-bg); }
+.summaryGrid span { display: block; margin-bottom: 8px; color: var(--color-muted); font-size: .72rem; }
+.summaryGrid strong { font-family: var(--font-display); font-size: 1.05rem; }
+.accountPanel { display: flex; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 22px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-bg); }
+.accountPanel h2 { margin: 0; font-size: 1rem; }.accountPanel p { margin: 6px 0 0; color: var(--color-muted); font-size: .8rem; line-height: 1.45; }
+.accountActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.accountActions button, .confirmDialog button { min-height: 42px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: 11px; background: transparent; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 750; }
+.accountActions .danger { color: var(--color-error); }.accountActions .activate { color: #236347; }
+.overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(20 20 18 / 62%); backdrop-filter: blur(5px); }
+.modal, .confirmDialog { width: min(100%, 480px); padding: 27px; border-radius: 22px; background: var(--color-bg); box-shadow: var(--shadow-lg); }
+.modal h2, .confirmDialog h2 { margin: 0 0 20px; font-family: var(--font-display); font-size: 1.25rem; }
+.confirmDialog p { color: var(--color-muted); line-height: 1.55; }.confirmDialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.confirmDialog .confirmPrimary { border: 0; background: var(--color-text); color: var(--color-ink-fg); }.confirmDialog .confirmDanger { border: 0; background: #a73737; color: white; }
+.error { color: var(--color-error) !important; font-size: .8rem; }
+@media (max-width: 650px) { .hero { grid-template-columns: 62px 1fr; padding: 20px; }.initials { width: 62px; height: 62px; }.editButton { grid-column: 1 / -1; width: 100%; }.summaryGrid { grid-template-columns: 1fr; }.accountPanel { flex-direction: column; } }
