@@ -38,3 +38,14 @@ export interface TemporaryPinResult {
   teacher: SafeTeacher
   temporaryPin: string
 }
+
+export interface TeacherAttendanceRecord {
+  date: Date
+  checkInAt: Date | null
+  checkOutAt: Date | null
+  workedMinutes: number | null
+  status: string
+  geoStatus: string | null
+  geoDistanceM: number | null
+  geoAccuracyM: number | null
+}

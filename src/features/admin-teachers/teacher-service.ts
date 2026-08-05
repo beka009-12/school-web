@@ -8,9 +8,15 @@ import {
   generateTemporaryPin,
   sanitizeAuditMetadata,
 } from "./teacher-policy"
-import type { TeacherInput, TeacherListQuery, TeacherUpdateInput } from "./teacher-schemas"
+import type {
+  TeacherAttendanceQuery,
+  TeacherInput,
+  TeacherListQuery,
+  TeacherUpdateInput,
+} from "./teacher-schemas"
 import type {
   SafeTeacher,
+  TeacherAttendanceRecord,
   TeacherDetail,
   TeacherListResponse,
   TemporaryPinResult,
@@ -291,4 +297,32 @@ export async function setTeacherActive(
   })
 
   return toSafeTeacher(teacher)
+}
+
+export async function getTeacherAttendance(
+  teacherId: string,
+  range: TeacherAttendanceQuery,
+): Promise<TeacherAttendanceRecord[]> {
+  const teacher = await prisma.user.findFirst({
+    where: { id: teacherId, role: UserRole.TEACHER },
+    select: {
+      attendance: {
+        where: { date: { gte: range.from, lte: range.to } },
+        select: {
+          date: true,
+          checkInAt: true,
+          checkOutAt: true,
+          workedMinutes: true,
+          status: true,
+          geoStatus: true,
+          geoDistanceM: true,
+          geoAccuracyM: true,
+        },
+        orderBy: { date: "desc" },
+      },
+    },
+  })
+
+  if (!teacher) throw new ApiError(404, "TEACHER_NOT_FOUND", "Teacher not found")
+  return teacher.attendance
 }
