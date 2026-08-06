@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: school_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d school_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/school_test
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/school_test
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/school_test
+      SESSION_SECRET: test-session-secret-at-least-32-characters-long
+      APP_ORIGIN: http://127.0.0.1:3000
+      CRON_SECRET: test-cron-secret-at-least-24-characters
+      SCHOOL_LAT: "40.203969"
+      SCHOOL_LNG: "71.684929"
+      SCHOOL_RADIUS_M: "200"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - name: Cache Bun downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+      - run: bun install --frozen-lockfile
+      - run: bunx prisma generate
+      - run: bunx prisma migrate deploy
+      - run: bun run check
+      - run: bun run build

@@ -2,13 +2,18 @@
   "name": "school-web",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.3.10",
   "scripts": {
    "dev": "next dev",
    "build": "prisma generate && next build --webpack",
    "start": "next start",
    "lint": "eslint",
     "bootstrap-admin": "bun scripts/bootstrap-admin.ts",
-   "generate-api": "orval"
+   "generate-api": "orval",
+   "test": "bun test",
+   "typecheck": "tsc --noEmit",
+   "check:generated": "bun run generate-api && git diff --exit-code -- src/api/generated",
+   "check": "bun run typecheck && bun run lint && bun run test && bun run check:generated"
   }, 
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
