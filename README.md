@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Мектеп
 
-## Getting Started
+Система учёта прихода и ухода учителей. Учитель отмечается только на территории школы, директор просматривает журнал, управляет аккаунтами учителей и выдаёт временные PIN-коды.
 
-First, run the development server:
+## Требования
+
+- Bun 1.3.10
+- PostgreSQL 16+
+- HTTPS в production для браузерной геолокации
+
+## Локальный запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
+bun install
+bunx prisma generate
+bunx prisma migrate deploy
+bun run bootstrap-admin
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Перед `bootstrap-admin` раскомментируйте и заполните `ADMIN_BOOTSTRAP_PHONE` и `ADMIN_BOOTSTRAP_PIN` в `.env`. Команда создаёт директора только при отсутствии пользователя с таким номером. После создания удалите bootstrap-переменные из окружения.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Приложение откроется на [http://localhost:3000](http://localhost:3000).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Рабочий процесс
 
-## Learn More
+1. Директор входит в систему и открывает «Учителя».
+2. При создании учителя временный PIN показывается один раз.
+3. При первом входе учитель обязан заменить временный PIN.
+4. Учитель отмечает приход только с разрешённой геолокацией и внутри `SCHOOL_RADIUS_M`.
+5. Директор может просматривать профиль и посещаемость учителя, сбрасывать PIN и отключать аккаунт. Посещаемость доступна только для чтения.
 
-To learn more about Next.js, take a look at the following resources:
+## Команды
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun run dev          # development
+bun run check        # TypeScript, ESLint, unit/API tests, generated API drift
+bun run test:api     # DB integration tests; requires TEST_DATABASE_URL
+bun run test:e2e     # Playwright; requires isolated TEST_DATABASE_URL
+bun run build        # production build
+bun run start        # production server
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Интеграционные и E2E-тесты отказываются запускаться, если имя тестовой базы не содержит `test`. Никогда не указывайте production-базу в `TEST_DATABASE_URL`.
 
-## Deploy on Vercel
+## Автозакрытие дня
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Vercel Cron вызывает `GET /api/cron/auto-close` по будням в 17:55 UTC, то есть в 23:55 Asia/Bishkek. Обработчик принимает только точный заголовок `Authorization: Bearer <CRON_SECRET>` и помечает незакрытые записи текущего Бишкекского дня как `no_checkout`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Для другого хостинга настройте тот же HTTP-вызов самостоятельно. `CRON_SECRET` должен быть случайной строкой длиной не менее 24 символов.
+
+## Развёртывание
+
+1. Создайте PostgreSQL в Railway, Neon или другом провайдере.
+2. Добавьте переменные из `.env.example` в Vercel.
+3. Перед релизом выполните `bunx prisma migrate deploy` против production-базы.
+4. Разверните Next.js-проект в Vercel и проверьте cron в настройках проекта.
+5. Один раз выполните `bun run bootstrap-admin` в защищённом окружении, затем удалите bootstrap-переменные.
+
+## Безопасность геолокации
+
+Проверка радиуса выполняется на сервере, а `far` и `no_geo` блокируют отметку. Однако координаты предоставляет устройство пользователя: браузерную геолокацию можно подменить на скомпрометированном устройстве. Это контроль присутствия для обычного рабочего процесса, а не криптографическое доказательство местонахождения.

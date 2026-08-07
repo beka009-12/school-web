@@ -10,7 +10,7 @@
     "lint": "eslint",
     "bootstrap-admin": "bun scripts/bootstrap-admin.ts",
     "generate-api": "orval",
-    "test": "bun test src tests/api",
+    "test": "bun test src app tests/api",
     "test:api": "bun test tests/api",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",

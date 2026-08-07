@@ -4,8 +4,8 @@
   "description": "Учёт прихода и ухода учителей",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#3730A3",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2",
   "icons": [
     {
       "src": "/icon-192.png",
