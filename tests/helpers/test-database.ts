@@ -6,10 +6,10 @@ const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL?.trim()
 
 export const hasTestDatabase = Boolean(TEST_DATABASE_URL)
 
-function normalizedDatabaseUrl(value: string): string {
+function databaseTarget(value: string): string {
   const url = new URL(value)
-  url.searchParams.sort()
-  return url.toString()
+  const port = url.port || (url.protocol === "postgresql:" ? "5432" : "")
+  return [url.protocol, url.hostname.toLowerCase(), port, url.pathname].join("|")
 }
 
 export function assertSafeTestDatabase(): string {
@@ -25,8 +25,8 @@ export function assertSafeTestDatabase(): string {
   }
 
   const databaseUrl = process.env.DATABASE_URL?.trim()
-  if (!databaseUrl || normalizedDatabaseUrl(databaseUrl) !== normalizedDatabaseUrl(TEST_DATABASE_URL)) {
-    throw new Error("DATABASE_URL must match TEST_DATABASE_URL for integration tests")
+  if (!databaseUrl || databaseTarget(databaseUrl) !== databaseTarget(TEST_DATABASE_URL)) {
+    throw new Error("DATABASE_URL must target the same test database as TEST_DATABASE_URL")
   }
 
   return TEST_DATABASE_URL
