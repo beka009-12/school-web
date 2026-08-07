@@ -11,6 +11,7 @@
     "bootstrap-admin": "bun scripts/bootstrap-admin.ts",
    "generate-api": "orval",
    "test": "bun test",
+   "test:api": "bun test tests/api",
    "typecheck": "tsc --noEmit",
    "check:generated": "bun run generate-api && git diff --exit-code -- src/api/generated",
    "check": "bun run typecheck && bun run lint && bun run test && bun run check:generated"
