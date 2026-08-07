@@ -28,5 +28,12 @@ export function getDayInfo(dateStr: string): DayInfo {
 }
 
 export function getTodayInfo(): DayInfo {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.E2E_FORCE_WORKING_DAY === "1"
+  ) {
+    return { isWorkingDay: true, holidayName: null }
+  }
+
   return getDayInfo(format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ }));
 }

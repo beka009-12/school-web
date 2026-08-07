@@ -1,6 +1,4 @@
 import { expect, test, type Page } from "@playwright/test"
-import { getTodayRange } from "@/src/lib/date-helpers"
-import { getTestDatabase } from "../helpers/test-database"
 import { E2E_DIRECTOR, E2E_TEACHER } from "./test-data"
 
 async function fillPin(page: Page, label: string, pin: string): Promise<void> {
@@ -66,46 +64,18 @@ test("director and teacher profile security journey", async ({ page, context }) 
   await page.goto("/admin/teachers")
   await expect(page).toHaveURL("http://127.0.0.1:3000/")
 
-  await page.route("**/api/attendance/today", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ record: null, isWorkingDay: true, holidayName: null }),
-    })
-  })
-  await page.route("**/api/attendance/check-in", async (route) => {
-    await route.fulfill({
-      status: 403,
-      contentType: "application/json",
-      body: JSON.stringify({ error: "geo_far" }),
-    })
-  })
   await context.setGeolocation({ latitude: 0, longitude: 0 })
   await page.reload()
   await page.getByRole("button", { name: "Я пришёл" }).click()
   await expect(page.getByRole("alert")).toContainText(
     "Вы вне территории школы. Отметиться можно только находясь на территории школы.",
   )
-  await page.unroute("**/api/attendance/today")
-  await page.unroute("**/api/attendance/check-in")
+
+  await context.setGeolocation({ latitude: 40.203969, longitude: 71.684929 })
+  await page.getByRole("button", { name: "Я пришёл" }).click()
+  await expect(page.getByText("Приход отмечен", { exact: false })).toBeVisible()
 
   await logout(page)
-
-  const database = await getTestDatabase()
-  try {
-    await database.attendance.create({
-      data: {
-        userId: teacherId ?? "",
-        date: getTodayRange().date,
-        checkInAt: new Date(),
-        status: "open",
-        geoStatus: "ok",
-        geoDistanceM: 10,
-      },
-    })
-  } finally {
-    await database.$disconnect()
-  }
 
   await login(page, E2E_DIRECTOR.phone, E2E_DIRECTOR.pin)
   await page.goto(`/admin/teachers/${teacherId}`)
