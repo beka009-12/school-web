@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useSyncExternalStore } from "react"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { motionTokens } from "@/src/lib/motion-tokens"
@@ -48,10 +48,15 @@ const item = {
   },
 }
 
+const subscribeToMotionPreference = () => () => undefined
+
 export function StatsCards({ stats }: StatsCardsProps) {
   const t = useTranslations("dashboard")
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const animate = useSyncExternalStore(
+    subscribeToMotionPreference,
+    () => motionConfig.shouldAnimate(),
+    () => false,
+  )
 
   const cards = [
     { label: t("totalHours"), value: formatMinutes(stats.totalMinutes) },
@@ -59,8 +64,6 @@ export function StatsCards({ stats }: StatsCardsProps) {
     { label: t("avgArrival"), value: formatTime(stats.avgArrivalMinutes) },
     { label: t("streak"), value: `${stats.streak} д` },
   ]
-
-  const animate = mounted && motionConfig.shouldAnimate()
 
   if (!animate) {
     return (

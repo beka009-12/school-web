@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { env } from "./env";
+
 export interface GeoPoint {
   lat: number;
   lng: number;
@@ -11,6 +14,17 @@ export type GeoStatus = "ok" | "far" | "no_geo";
 
 const EARTH_RADIUS_M = 6_371_000;
 
+export const MAX_GEO_ACCURACY_BUFFER_M = 100;
+
+export const geoReadingSchema = z
+  .object({
+    lat: z.number().finite().min(-90).max(90),
+    lng: z.number().finite().min(-180).max(180),
+    accuracy: z.number().finite().min(0).optional(),
+  })
+  .partial()
+  .nullable();
+
 /** Расстояние между двумя точками по формуле хаверсина, в метрах */
 export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
@@ -22,22 +36,16 @@ export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
   return Math.round(2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h)));
 }
 
-/** Координаты школы из env; null, если гео-проверка не настроена или некорректна */
+/** Координаты школы из проверенного окружения; вне production могут отсутствовать */
 export function getSchoolGeo(): SchoolGeo | null {
-  const lat = parseFloat(process.env.SCHOOL_LAT ?? "");
-  const lng = parseFloat(process.env.SCHOOL_LNG ?? "");
+  const { SCHOOL_LAT: lat, SCHOOL_LNG: lng, SCHOOL_RADIUS_M: radiusM } = env;
 
-  // Проверяем на NaN и на валидность географических диапазонов
-  if (Number.isNaN(lat) || lat < -90 || lat > 90) return null;
-  if (Number.isNaN(lng) || lng < -180 || lng > 180) return null;
+  if (lat === undefined || lng === undefined || radiusM === undefined) {
+    if (env.NODE_ENV === "production") {
+      throw new Error("School geolocation configuration is required in production");
+    }
 
-  // Исключаем ложные координаты 0.0, если они не предполагаются архитектурой
-  if (lat === 0 && lng === 0) return null;
-
-  // Защищаем радиус от NaN, если в env передана строка-ошибка
-  let radiusM = parseInt(process.env.SCHOOL_RADIUS_M ?? "", 10);
-  if (Number.isNaN(radiusM) || radiusM <= 0) {
-    radiusM = 200; // безопасный дефолт
+    return null;
   }
 
   return { lat, lng, radiusM };
@@ -60,6 +68,13 @@ export function evaluateGeo(
   if (!userGeo) return { status: "no_geo", distanceM: null };
 
   const distanceM = distanceMeters(userGeo, school);
-  const effective = distanceM - (userGeo.accuracy ?? 0);
-  return { status: effective <= school.radiusM ? "ok" : "far", distanceM };
+  const accuracyBuffer = Math.min(
+    userGeo.accuracy ?? 0,
+    MAX_GEO_ACCURACY_BUFFER_M,
+  );
+  const effectiveDistanceM = Math.max(0, distanceM - accuracyBuffer);
+  return {
+    status: effectiveDistanceM <= school.radiusM ? "ok" : "far",
+    distanceM,
+  };
 }

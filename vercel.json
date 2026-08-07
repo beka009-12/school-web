@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/auto-close",
+      "schedule": "55 17 * * 1-5"
+    }
+  ]
+}

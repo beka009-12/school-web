@@ -1,18 +1,13 @@
 import { NextResponse } from "next/server"
-import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { errorResponse } from "@/src/lib/api-error"
+import { requireIdentityUser } from "@/src/lib/auth"
+import { getProfile } from "@/src/features/profile/profile-service"
 
 export async function GET() {
-  const session = await getSession()
-  if (!session.userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  try {
+    const user = await requireIdentityUser()
+    return NextResponse.json(await getProfile(user.id))
+  } catch (error) {
+    return errorResponse(error)
   }
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { firstName: true, lastName: true, role: true },
-  })
-  if (!user) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 })
-  }
-  return NextResponse.json({ user })
 }

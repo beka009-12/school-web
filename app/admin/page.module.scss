@@ -70,6 +70,17 @@
   font-weight: 700;
   font-size: 0.71875rem;
   flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
 /* ── Main ─────────────────────────────── */
@@ -149,6 +160,22 @@
 
 .actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.teachersLink {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--color-text);
+  color: var(--color-ink-fg);
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-decoration: none;
 }
 
 /* ── Legend ───────────────────────────── */

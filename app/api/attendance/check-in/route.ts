@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { requireUser } from "@/src/lib/auth"
+import { assertSameOrigin } from "@/src/lib/origin"
+import { errorResponse } from "@/src/lib/api-error"
+import { checkInConflictResponse } from "@/src/lib/check-in-conflict"
 import { getTodayRange } from "@/src/lib/date-helpers"
 import { getTodayInfo } from "@/src/lib/work-calendar"
-import { getSchoolGeo, evaluateGeo, type GeoReading } from "@/src/lib/geo"
-
-const geoSchema = z
-  .object({
-    lat: z.number().min(-90).max(90),
-    lng: z.number().min(-180).max(180),
-    accuracy: z.number().min(0).optional(),
-  })
-  .partial()
-  .nullable()
+import { evaluateGeo, geoReadingSchema, getSchoolGeo, type GeoReading } from "@/src/lib/geo"
 
 interface GeoFields {
   geoLat?: number
@@ -25,20 +19,18 @@ interface GeoFields {
 
 export async function POST(request: Request) {
   try {
-    const session = await getSession()
-    if (!session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    assertSameOrigin(request)
+    const user = await requireUser()
 
     if (!getTodayInfo().isWorkingDay) {
       return NextResponse.json({ error: "Day off — check-in disabled" }, { status: 403 })
     }
 
     const raw = await request.json().catch(() => null)
-    const geo = geoSchema.parse(raw)
+    const geo = geoReadingSchema.parse(raw)
 
     // Гео — жёсткая проверка: вне радиуса или без координат отметка блокируется.
-    // Источник правды — сервер; при отсутствии конфигурации школы проверка отключена.
+    // В production конфигурация обязательна и валидируется при запуске приложения.
     const school = getSchoolGeo()
     const geoFields: GeoFields = {}
     if (!school) {
@@ -70,30 +62,29 @@ export async function POST(request: Request) {
     const { date } = getTodayRange()
     const now = new Date()
 
-    const existing = await prisma.attendance.findUnique({
-      where: { userId_date: { userId: session.userId, date } },
-    })
+    try {
+      const record = await prisma.attendance.create({
+        data: {
+          userId: user.id,
+          date,
+          checkInAt: now,
+          status: "open",
+          ...geoFields,
+        },
+      })
 
-    if (existing) {
-      return NextResponse.json({ error: "Already checked in today" }, { status: 409 })
+      return NextResponse.json({ record }, { status: 201 })
+    } catch (error) {
+      const conflictResponse = checkInConflictResponse(error)
+
+      if (conflictResponse) return conflictResponse
+
+      throw error
     }
-
-    const record = await prisma.attendance.create({
-      data: {
-        userId: session.userId,
-        date,
-        checkInAt: now,
-        status: "open",
-        ...geoFields,
-      },
-    })
-
-    return NextResponse.json({ record }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 })
     }
-    console.error("[POST /api/attendance/check-in]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }

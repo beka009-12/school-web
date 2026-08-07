@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Мектеп">
+  <rect width="512" height="512" fill="#F7F6F2"/>
+  <rect x="64" y="64" width="384" height="384" rx="120" fill="#0DBE63"/>
+  <path d="M144 344V168h52l60 100 60-100h52v176h-48v-94l-45 74h-38l-45-74v94z" fill="#16180F"/>
+</svg>

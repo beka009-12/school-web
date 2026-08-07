@@ -1,0 +1,162 @@
+.page {
+  min-height: 100dvh;
+  padding: clamp(24px, 5vw, 64px) var(--space-5);
+  background:
+    linear-gradient(135deg, rgb(255 229 83 / 10%) 0, transparent 34%),
+    #f4f3ef;
+}
+
+.shell {
+  width: min(100%, 920px);
+  margin: 0 auto;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+
+  h1 {
+    margin: 4px 0 0;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    letter-spacing: -0.035em;
+  }
+}
+
+.backLink {
+  width: fit-content;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.eyebrow {
+  color: var(--color-accent-deep);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.82fr) minmax(320px, 1.18fr);
+  gap: var(--space-5);
+  align-items: start;
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.securityPanel {
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.sectionHeading {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+
+  h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+}
+
+.sectionMark {
+  width: 9px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.logoutZone {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.logoutButton,
+.cancelButton,
+.confirmButton {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.logoutButton {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-error);
+}
+
+.logoutConfirm {
+  display: grid;
+  gap: var(--space-3);
+
+  p {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+.confirmActions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.cancelButton {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.confirmButton {
+  border: none;
+  background: var(--color-text);
+  color: var(--color-ink-fg);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--color-error);
+  font-size: 0.8125rem;
+}

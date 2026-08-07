@@ -1,18 +1,10 @@
-import { useQuery } from "@tanstack/react-query"
-import axios from "axios"
-
-interface MeResponse {
-  user: { firstName: string; lastName: string; role: string }
-}
+import { useGetProfile } from "@/src/api/generated/endpoints/profile/profile"
 
 export function useMe() {
-  return useQuery<MeResponse>({
-    queryKey: ["me"],
-    queryFn: async () => {
-      const { data } = await axios.get<MeResponse>("/api/me")
-      return data
+  return useGetProfile({
+    query: {
+      staleTime: 10 * 60 * 1000,
+      retry: false,
     },
-    staleTime: 10 * 60 * 1000,
-    retry: false,
   })
 }

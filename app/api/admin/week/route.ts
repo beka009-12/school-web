@@ -1,43 +1,25 @@
 import { NextResponse } from "next/server"
 import { startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
+import { z } from "zod"
+import { UserRole } from "@/src/generated/prisma/client"
+import { ApiError, errorResponse } from "@/src/lib/api-error"
+import { requireAdmin } from "@/src/lib/auth"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
-
-interface AttendanceRecord {
-  date: Date
-  workedMinutes: number | null
-  checkInAt: Date | null
-  checkOutAt: Date | null
-  geoStatus: string | null
-}
-
-interface TeacherWithAttendance {
-  id: string
-  firstName: string
-  lastName: string
-  attendance: AttendanceRecord[]
-}
 
 export async function GET(request: Request) {
   try {
-    const session = await getSession()
-    if (!session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    // Check role from DB — session may be stale after role change
-    const caller = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { role: true },
-    })
-    if (caller?.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    await requireAdmin()
 
     const { searchParams } = new URL(request.url)
-    const offset = parseInt(searchParams.get("offset") ?? "0", 10)
+    const offsetResult = z.coerce.number().int().min(-52).max(0).safeParse(
+      searchParams.get("offset") ?? "0",
+    )
+    if (!offsetResult.success) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Invalid week offset")
+    }
+    const offset = offsetResult.data
 
     // Timezone-safe: get today string in Bishkek, build from UTC midnight
     const todayStr  = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
@@ -46,7 +28,7 @@ export async function GET(request: Request) {
     const weekDays  = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
     const teachers = await prisma.user.findMany({
-      where: { role: "teacher" },
+      where: { role: UserRole.TEACHER },
       include: {
         attendance: {
           where: {
@@ -60,7 +42,7 @@ export async function GET(request: Request) {
       orderBy: { lastName: "asc" },
     })
 
-    const rows = teachers.map((teacher: TeacherWithAttendance) => {
+    const rows = teachers.map((teacher) => {
       const days: Record<string, number | null> = {}
       const openDays: string[] = []
       const farDays: string[] = []
@@ -97,7 +79,6 @@ export async function GET(request: Request) {
       rows,
     })
   } catch (error) {
-    console.error("[GET /api/admin/week]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }

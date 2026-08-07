@@ -1,19 +1,18 @@
 import { redirect } from "next/navigation"
-import { getSession } from "@/src/lib/session"
-import { prisma } from "@/src/lib/prisma"
+import { ApiError } from "@/src/lib/api-error"
+import { requireAdmin } from "@/src/lib/auth"
 import { AdminClient } from "./AdminClient"
 
 export default async function AdminPage() {
-  const session = await getSession()
-  if (!session.userId) {
-    redirect("/login")
+  try {
+    await requireAdmin()
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "FORBIDDEN") {
+      redirect("/")
+    }
+    if (error instanceof ApiError) redirect("/login")
+    throw error
   }
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { role: true },
-  })
-  if (user?.role !== "admin") {
-    redirect("/")
-  }
+
   return <AdminClient />
 }
