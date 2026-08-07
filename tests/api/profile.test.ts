@@ -31,10 +31,10 @@ describe.skipIf(!hasTestDatabase)("profile database boundaries", () => {
       lastName: "Касымова",
       mustChangePin: true,
     })
-    const actor = await createTestAuthorizer(database, {
+    const actor = await (await createTestAuthorizer(database, {
       userId: user.id,
       sessionVersion: user.sessionVersion,
-    }).requireIdentityUser()
+    })).requireIdentityUser()
     const { getProfile } = await import("@/src/features/profile/profile-service")
 
     const profile = await getProfile(actor.id)
@@ -56,7 +56,7 @@ describe.skipIf(!hasTestDatabase)("profile database boundaries", () => {
 
   test("allows identity access but blocks normal access until the PIN changes", async () => {
     const user = await createTestUser(database, { mustChangePin: true })
-    const authorizer = createTestAuthorizer(database, {
+    const authorizer = await createTestAuthorizer(database, {
       userId: user.id,
       sessionVersion: user.sessionVersion,
     })

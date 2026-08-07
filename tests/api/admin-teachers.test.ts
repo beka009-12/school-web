@@ -36,7 +36,7 @@ describe.skipIf(!hasTestDatabase)("director teacher operations", () => {
       firstName: "Нурбек",
       lastName: "Асанов",
     })
-    const oldSession = createTestAuthorizer(database, {
+    const oldSession = await createTestAuthorizer(database, {
       userId: created.teacher.id,
       sessionVersion: 1,
     })
@@ -75,11 +75,11 @@ describe.skipIf(!hasTestDatabase)("director teacher operations", () => {
     const { UserRole } = await import("@/src/generated/prisma/client")
     const teacher = await createTestUser(database)
     const director = await createTestUser(database, { role: UserRole.ADMIN })
-    const teacherAuthorizer = createTestAuthorizer(database, {
+    const teacherAuthorizer = await createTestAuthorizer(database, {
       userId: teacher.id,
       sessionVersion: teacher.sessionVersion,
     })
-    const directorAuthorizer = createTestAuthorizer(database, {
+    const directorAuthorizer = await createTestAuthorizer(database, {
       userId: director.id,
       sessionVersion: director.sessionVersion,
     })

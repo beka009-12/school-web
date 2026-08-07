@@ -6,12 +6,6 @@ const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL?.trim()
 
 export const hasTestDatabase = Boolean(TEST_DATABASE_URL)
 
-function databaseTarget(value: string): string {
-  const url = new URL(value)
-  const port = url.port || (url.protocol === "postgresql:" ? "5432" : "")
-  return [url.protocol, url.hostname.toLowerCase(), port, url.pathname].join("|")
-}
-
 export function assertSafeTestDatabase(): string {
   if (!TEST_DATABASE_URL) {
     throw new Error("TEST_DATABASE_URL is required for database integration tests")
@@ -24,16 +18,11 @@ export function assertSafeTestDatabase(): string {
     throw new Error('Refusing database test: database name must contain "test"')
   }
 
-  const databaseUrl = process.env.DATABASE_URL?.trim()
-  if (!databaseUrl || databaseTarget(databaseUrl) !== databaseTarget(TEST_DATABASE_URL)) {
-    throw new Error("DATABASE_URL must target the same test database as TEST_DATABASE_URL")
-  }
-
   return TEST_DATABASE_URL
 }
 
 export async function getTestDatabase(): Promise<PrismaClient> {
-  assertSafeTestDatabase()
+  process.env.DATABASE_URL = assertSafeTestDatabase()
   const { prisma } = await import("@/src/lib/prisma")
   return prisma
 }

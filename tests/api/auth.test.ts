@@ -63,7 +63,7 @@ describe.skipIf(!hasTestDatabase)("authentication database boundaries", () => {
 
   test("accepts a current active session and destroys it on logout", async () => {
     const user = await createTestUser(database)
-    const authorizer = createTestAuthorizer(database, {
+    const authorizer = await createTestAuthorizer(database, {
       userId: user.id,
       sessionVersion: user.sessionVersion,
     })
@@ -96,7 +96,7 @@ describe.skipIf(!hasTestDatabase)("authentication database boundaries", () => {
 
   test("rejects inactive accounts and invalidated sessions", async () => {
     const user = await createTestUser(database, { pin: "2468" })
-    const authorizer = createTestAuthorizer(database, {
+    const authorizer = await createTestAuthorizer(database, {
       userId: user.id,
       sessionVersion: user.sessionVersion,
     })
@@ -120,7 +120,7 @@ describe.skipIf(!hasTestDatabase)("authentication database boundaries", () => {
 
   test("rejects a stale session after the session version changes", async () => {
     const user = await createTestUser(database)
-    const authorizer = createTestAuthorizer(database, {
+    const authorizer = await createTestAuthorizer(database, {
       userId: user.id,
       sessionVersion: user.sessionVersion,
     })
