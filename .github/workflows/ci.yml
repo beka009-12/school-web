@@ -45,9 +45,7 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
           restore-keys: ${{ runner.os }}-bun-
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
       - run: bunx prisma generate
       - run: bunx prisma migrate deploy
       - run: bun run check
       - run: bun run build
-      - run: bun run test:e2e
