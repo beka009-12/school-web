@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { prisma } from "@/src/lib/prisma"
 import { requireUser } from "@/src/lib/auth"
+import { assertSameOrigin } from "@/src/lib/origin"
 import { errorResponse } from "@/src/lib/api-error"
 import { checkInConflictResponse } from "@/src/lib/check-in-conflict"
 import { getTodayRange } from "@/src/lib/date-helpers"
@@ -18,6 +19,7 @@ interface GeoFields {
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request)
     const user = await requireUser()
 
     if (!getTodayInfo().isWorkingDay) {

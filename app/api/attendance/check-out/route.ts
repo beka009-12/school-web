@@ -4,11 +4,13 @@ import { prisma } from "@/src/lib/prisma"
 import { requireUser } from "@/src/lib/auth"
 import { errorResponse } from "@/src/lib/api-error"
 import { getTodayRange } from "@/src/lib/date-helpers"
+import { assertSameOrigin } from "@/src/lib/origin"
 
 const MIN_WORK_MINUTES = 360 // 6 hours
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    assertSameOrigin(request)
     const user = await requireUser()
 
     const { date } = getTodayRange()

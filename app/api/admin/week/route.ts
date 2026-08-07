@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server"
 import { startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
+import { z } from "zod"
 import { UserRole } from "@/src/generated/prisma/client"
-import { errorResponse } from "@/src/lib/api-error"
+import { ApiError, errorResponse } from "@/src/lib/api-error"
 import { requireAdmin } from "@/src/lib/auth"
 import { prisma } from "@/src/lib/prisma"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
@@ -12,7 +13,13 @@ export async function GET(request: Request) {
     await requireAdmin()
 
     const { searchParams } = new URL(request.url)
-    const offset = parseInt(searchParams.get("offset") ?? "0", 10)
+    const offsetResult = z.coerce.number().int().min(-52).max(0).safeParse(
+      searchParams.get("offset") ?? "0",
+    )
+    if (!offsetResult.success) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Invalid week offset")
+    }
+    const offset = offsetResult.data
 
     // Timezone-safe: get today string in Bishkek, build from UTC midnight
     const todayStr  = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })

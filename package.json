@@ -18,8 +18,8 @@
     "check": "bun run typecheck && bun run lint && bun run test && bun run check:generated"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-pg": "7.9.1",
+    "@prisma/client": "7.9.1",
     "@tanstack/react-query": "^5.101.1",
     "@tanstack/react-query-devtools": "^5.101.1",
     "@tanstack/react-table": "^8.21.3",
@@ -29,17 +29,13 @@
     "date-fns-tz": "^3.2.0",
     "iron-session": "^8.0.4",
     "motion": "^12.42.0",
-    "next": "16.2.9",
+    "next": "16.3.0",
     "next-intl": "^4.13.0",
-    "orval": "^8.19.0",
     "pg": "^8.22.0",
-    "prisma": "^7.8.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hot-toast": "^2.6.0",
     "react-imask": "^7.6.1",
-    "sass": "^1.101.0",
-    "xlsx": "^0.18.5",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
@@ -50,13 +46,18 @@
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "ajv": "^8.20.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.3.0",
+    "orval": "8.23.0",
+    "prisma": "7.9.1",
+    "sass": "^1.101.0",
     "typescript": "^5"
   },
   "trustedDependencies": [
     "sharp",
     "unrs-resolver"
-  ]
+  ],
+  "overrides": {
+    "fast-uri": "3.1.5"
+  }
 }

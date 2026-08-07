@@ -1,9 +1,10 @@
 "use client"
-import * as XLSX from "xlsx"
+import { useState } from "react"
 import { motion } from "motion/react"
 import { format, parseISO } from "date-fns"
 import { ru } from "date-fns/locale"
 import { motionTokens, springs } from "@/src/lib/motion-tokens"
+import { buildCsv } from "./excel-export"
 import scss from "./ExcelButton.module.scss"
 
 interface ExcelRow {
@@ -29,55 +30,61 @@ function fmtMinutes(m: number | null | undefined): string {
 }
 
 export function ExcelButton({ data }: ExcelButtonProps) {
+  const [exportError, setExportError] = useState("")
+
   const handleDownload = () => {
-    const days = data.days ?? []
-    const rows = data.rows ?? []
+    setExportError("")
 
-    const header = [
-      "Учитель",
-      ...days.map((d) => format(parseISO(d), "EEE d.MM", { locale: ru })),
-      "Итого",
-    ]
+    try {
+      const days = data.days ?? []
+      const rows = data.rows ?? []
 
-    const body = rows.map((r) => [
-      r.name ?? "—",
-      ...days.map((d) => fmtMinutes(r.days?.[d])),
-      fmtMinutes(r.totalMinutes),
-    ])
+      const header = [
+        "Учитель",
+        ...days.map((d) => format(parseISO(d), "EEE d.MM", { locale: ru })),
+        "Итого",
+      ]
 
-    const ws = XLSX.utils.aoa_to_sheet([header, ...body])
+      const body = rows.map((row) => [
+        row.name ?? "—",
+        ...days.map((day) => fmtMinutes(row.days?.[day])),
+        fmtMinutes(row.totalMinutes),
+      ])
 
-    // Ширина колонок: имя пошире, дни поуже
-    ws["!cols"] = [
-      { wch: 24 },
-      ...days.map(() => ({ wch: 10 })),
-      { wch: 10 },
-    ]
-
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, "Посещаемость")
-
-    const fileName = `посещаемость_${data.weekStart ?? ""}_${data.weekEnd ?? ""}.xlsx`
-    XLSX.writeFile(wb, fileName)
+      const blob = new Blob([buildCsv([header, ...body])], {
+        type: "text/csv;charset=utf-8",
+      })
+      const downloadUrl = URL.createObjectURL(blob)
+      const anchor = document.createElement("a")
+      anchor.href = downloadUrl
+      anchor.download = `посещаемость_${data.weekStart ?? ""}_${data.weekEnd ?? ""}.csv`
+      anchor.click()
+      URL.revokeObjectURL(downloadUrl)
+    } catch {
+      setExportError("Не удалось создать файл. Попробуйте ещё раз.")
+    }
   }
 
   return (
-    <motion.button
-      className={scss.btn}
-      onClick={handleDownload}
-      whileTap={{ scale: motionTokens.scale.press }}
-      transition={springs.snappy}
-    >
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-        <path
-          d="M8 1.5v8m0 0L5 6.5m3 3l3-3M2.5 11v2A1.5 1.5 0 004 14.5h8a1.5 1.5 0 001.5-1.5v-2"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      Скачать Excel
-    </motion.button>
+    <div>
+      <motion.button
+        className={scss.btn}
+        onClick={handleDownload}
+        whileTap={{ scale: motionTokens.scale.press }}
+        transition={springs.snappy}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <path
+            d="M8 1.5v8m0 0L5 6.5m3 3l3-3M2.5 11v2A1.5 1.5 0 004 14.5h8a1.5 1.5 0 001.5-1.5v-2"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        Скачать Excel
+      </motion.button>
+      {exportError && <p role="alert">{exportError}</p>}
+    </div>
   )
 }
