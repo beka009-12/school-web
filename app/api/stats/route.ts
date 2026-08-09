@@ -84,7 +84,6 @@ export async function GET() {
       },
     })
   } catch (error) {
-    console.error("[GET /api/stats]", error)
     return errorResponse(error)
   }
 }

@@ -1,3 +1,20 @@
-import { NextResponse } from "next/server"; import { errorResponse } from "@/src/lib/api-error"; import { requireAdmin } from "@/src/lib/auth"; import { assertSameOrigin } from "@/src/lib/origin"; import { setTeacherActive } from "@/src/features/admin-teachers/teacher-service";
-interface Context { params: Promise<{ id: string }> }
-export async function POST(request: Request, context: Context) { try { assertSameOrigin(request); const admin = await requireAdmin(); return NextResponse.json({ teacher: await setTeacherActive(admin.id, (await context.params).id, true) }); } catch (error: unknown) { return errorResponse(error); } }
+import { NextResponse } from "next/server"
+import { errorResponse } from "@/src/lib/api-error"
+import { requireAdmin } from "@/src/lib/auth"
+import { assertSameOrigin } from "@/src/lib/origin"
+import { setTeacherActive } from "@/src/features/admin-teachers/teacher-service"
+
+interface TeacherRouteContext {
+  params: Promise<{ id: string }>
+}
+
+export async function POST(request: Request, context: TeacherRouteContext) {
+  try {
+    assertSameOrigin(request)
+    const actor = await requireAdmin()
+    const { id } = await context.params
+    return NextResponse.json({ teacher: await setTeacherActive(actor.id, id, true) })
+  } catch (error) {
+    return errorResponse(error)
+  }
+}

@@ -24,6 +24,7 @@ function weekLabel(start?: string, end?: string): string {
 
 export function AdminClient() {
   const t = useTranslations("admin")
+  const profileT = useTranslations("profile")
   const [offset, setOffset] = useState(0)
   const [showCreateTeacher, setShowCreateTeacher] = useState(false)
   const { data, isLoading, refetch } = useGetAdminWeek({ offset })
@@ -47,7 +48,7 @@ export function AdminClient() {
               {user.firstName} {user.lastName} · {t("role")}
             </span>
           )}
-          <Link href="/profile" className={scss.avatar} aria-label="Открыть профиль">{initials}</Link>
+          <Link href="/profile" className={scss.avatar} aria-label={profileT("openProfile")}>{initials}</Link>
         </div>
       </div>
 

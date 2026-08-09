@@ -1,33 +1,25 @@
 import { NextResponse } from "next/server"
 import { startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
-import { UserRole } from "@/src/generated/prisma/enums"
-import { prisma } from "@/src/lib/prisma"
+import { z } from "zod"
+import { UserRole } from "@/src/generated/prisma/client"
+import { ApiError, errorResponse } from "@/src/lib/api-error"
 import { requireAdmin } from "@/src/lib/auth"
-import { errorResponse } from "@/src/lib/api-error"
+import { prisma } from "@/src/lib/prisma"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
-
-interface AttendanceRecord {
-  date: Date
-  workedMinutes: number | null
-  checkInAt: Date | null
-  checkOutAt: Date | null
-  geoStatus: string | null
-}
-
-interface TeacherWithAttendance {
-  id: string
-  firstName: string
-  lastName: string
-  attendance: AttendanceRecord[]
-}
 
 export async function GET(request: Request) {
   try {
     await requireAdmin()
 
     const { searchParams } = new URL(request.url)
-    const offset = parseInt(searchParams.get("offset") ?? "0", 10)
+    const offsetResult = z.coerce.number().int().min(-52).max(0).safeParse(
+      searchParams.get("offset") ?? "0",
+    )
+    if (!offsetResult.success) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Invalid week offset")
+    }
+    const offset = offsetResult.data
 
     // Timezone-safe: get today string in Bishkek, build from UTC midnight
     const todayStr  = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
@@ -50,7 +42,7 @@ export async function GET(request: Request) {
       orderBy: { lastName: "asc" },
     })
 
-    const rows = teachers.map((teacher: TeacherWithAttendance) => {
+    const rows = teachers.map((teacher) => {
       const days: Record<string, number | null> = {}
       const openDays: string[] = []
       const farDays: string[] = []
@@ -87,7 +79,6 @@ export async function GET(request: Request) {
       rows,
     })
   } catch (error) {
-    console.error("[GET /api/admin/week]", error)
     return errorResponse(error)
   }
 }

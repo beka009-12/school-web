@@ -1,43 +1,59 @@
-import { z } from "zod";
+import { z } from "zod"
 
-const optionalString = z.preprocess(
-  (value) => (value === "" ? undefined : value),
-  z.string().optional(),
-);
-
-const envSchema = z
+const environmentSchema = z
   .object({
-    DATABASE_URL: z.url(),
-    DIRECT_URL: z.url(),
+    NODE_ENV: z.string().optional(),
+    DATABASE_URL: z.string().min(1),
+    DIRECT_URL: z.string().min(1),
     SESSION_SECRET: z.string().min(32),
-    APP_ORIGIN: z.url(),
+    APP_ORIGIN: z.url().transform((value) => new URL(value).origin),
     CRON_SECRET: z.string().min(24),
-    SCHOOL_LAT: z.coerce.number().finite().min(-90).max(90),
-    SCHOOL_LNG: z.coerce.number().finite().min(-180).max(180),
-    SCHOOL_RADIUS_M: z.coerce.number().finite().positive(),
-    ADMIN_BOOTSTRAP_PHONE: optionalString,
-    ADMIN_BOOTSTRAP_PIN: optionalString,
+    SCHOOL_LAT: z.coerce.number().finite().gte(-90).lte(90).optional(),
+    SCHOOL_LNG: z.coerce.number().finite().gte(-180).lte(180).optional(),
+    SCHOOL_RADIUS_M: z.coerce.number().finite().positive().optional(),
+    ADMIN_BOOTSTRAP_PHONE: z.string().regex(/^\+996\d{9}$/).optional(),
+    ADMIN_BOOTSTRAP_PIN: z.string().regex(/^\d{4}$/).optional(),
   })
   .superRefine((value, context) => {
-    const hasPhone = value.ADMIN_BOOTSTRAP_PHONE !== undefined;
-    const hasPin = value.ADMIN_BOOTSTRAP_PIN !== undefined;
+    const hasSchoolGeo =
+      value.SCHOOL_LAT !== undefined &&
+      value.SCHOOL_LNG !== undefined &&
+      value.SCHOOL_RADIUS_M !== undefined
 
-    if (hasPhone !== hasPin) {
+    if (value.NODE_ENV === "production" && !hasSchoolGeo) {
       context.addIssue({
         code: "custom",
-        message:
-          "ADMIN_BOOTSTRAP_PHONE and ADMIN_BOOTSTRAP_PIN must be configured together",
-        path: hasPhone ? ["ADMIN_BOOTSTRAP_PIN"] : ["ADMIN_BOOTSTRAP_PHONE"],
-      });
+        path: ["SCHOOL_LAT"],
+        message: "SCHOOL_LAT, SCHOOL_LNG, and SCHOOL_RADIUS_M are required in production",
+      })
     }
-  });
 
-export type Env = z.infer<typeof envSchema>;
+    const hasBootstrapPhone = value.ADMIN_BOOTSTRAP_PHONE !== undefined
+    const hasBootstrapPin = value.ADMIN_BOOTSTRAP_PIN !== undefined
 
-const developmentAppOrigin =
-  process.env.NODE_ENV === "production" ? undefined : "http://localhost:3000";
+    if (hasBootstrapPhone !== hasBootstrapPin) {
+      context.addIssue({
+        code: "custom",
+        path: ["ADMIN_BOOTSTRAP_PHONE"],
+        message: "ADMIN_BOOTSTRAP_PHONE and ADMIN_BOOTSTRAP_PIN must be provided together",
+      })
+    }
+  })
 
-export const env: Env = envSchema.parse({
-  ...process.env,
-  APP_ORIGIN: process.env.APP_ORIGIN ?? developmentAppOrigin,
-});
+export type Env = z.infer<typeof environmentSchema>
+
+export function parseEnv(source: NodeJS.ProcessEnv): Env {
+  const result = environmentSchema.safeParse(source)
+
+  if (!result.success) {
+    const invalidKeys = result.error.issues
+      .map((issue) => issue.path.join("."))
+      .filter((path, index, paths) => paths.indexOf(path) === index)
+
+    throw new Error(`Invalid environment variables: ${invalidKeys.join(", ")}`)
+  }
+
+  return result.data
+}
+
+export const env = parseEnv(process.env)

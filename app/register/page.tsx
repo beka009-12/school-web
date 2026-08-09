@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "next/navigation"
 
-export default async function RegisterPage() {
-  redirect("/login");
+export default function RegisterPage() {
+  redirect("/login")
 }

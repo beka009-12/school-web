@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from "next/server"
 
-interface ErrorBody {
+export interface ApiErrorBody {
   error: {
-    code: string;
-    message: string;
-  };
+    code: string
+    message: string
+  }
 }
 
 export class ApiError extends Error {
@@ -13,32 +13,28 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
   ) {
-    super(message);
-    this.name = "ApiError";
+    super(message)
   }
 }
 
-export function toErrorBody(error: ApiError): ErrorBody {
+export function toErrorBody(error: ApiError): ApiErrorBody {
   return {
     error: {
       code: error.code,
       message: error.message,
     },
-  };
+  }
 }
 
-export function errorResponse(error: unknown): NextResponse<ErrorBody> {
+export function errorResponse(error: unknown): NextResponse<ApiErrorBody> {
   if (error instanceof ApiError) {
-    return NextResponse.json(toErrorBody(error), { status: error.status });
+    return NextResponse.json(toErrorBody(error), { status: error.status })
   }
 
+  console.error("[API error] Unexpected error")
+
   return NextResponse.json(
-    {
-      error: {
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Internal server error",
-      },
-    },
+    { error: { code: "INTERNAL_SERVER_ERROR", message: "Internal server error" } },
     { status: 500 },
-  );
+  )
 }

@@ -23,7 +23,6 @@ export async function GET() {
     const { isWorkingDay, holidayName } = getTodayInfo()
     return NextResponse.json({ record, isWorkingDay, holidayName })
   } catch (error) {
-    console.error("[GET /api/attendance/today]", error)
     return errorResponse(error)
   }
 }

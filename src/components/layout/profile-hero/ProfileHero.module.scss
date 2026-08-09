@@ -61,9 +61,17 @@
   flex-shrink: 0;
   user-select: none;
   text-decoration: none;
-  transition: transform .18s ease, box-shadow .18s ease;
-  &:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(15 23 42 / 18%); }
-  &:focus-visible { outline: 3px solid rgb(3 105 161 / 28%); outline-offset: 3px; }
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
 }
 
 /* Skeleton placeholders */

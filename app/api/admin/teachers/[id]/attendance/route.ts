@@ -1,4 +1,29 @@
-import { NextResponse } from "next/server"; import { z } from "zod"; import { ApiError, errorResponse } from "@/src/lib/api-error"; import { requireAdmin } from "@/src/lib/auth"; import { prisma } from "@/src/lib/prisma";
-interface Context { params: Promise<{ id: string }> }
-const querySchema = z.object({ from: z.coerce.date(), to: z.coerce.date() });
-export async function GET(request: Request, context: Context) { try { await requireAdmin(); const url = new URL(request.url); const range = querySchema.parse(Object.fromEntries(url.searchParams)); if (range.to.getTime() - range.from.getTime() > 93 * 86400000) throw new ApiError(400, "RANGE_TOO_LARGE", "Range exceeds 93 days"); const records = await prisma.attendance.findMany({ where: { userId: (await context.params).id, date: { gte: range.from, lte: range.to } }, select: { date: true, checkInAt: true, checkOutAt: true, workedMinutes: true, status: true, geoStatus: true, geoDistanceM: true, geoAccuracyM: true }, orderBy: { date: "desc" } }); return NextResponse.json({ records }); } catch (error: unknown) { return errorResponse(error); } }
+import { NextResponse } from "next/server"
+import { ApiError, errorResponse } from "@/src/lib/api-error"
+import { requireAdmin } from "@/src/lib/auth"
+import { teacherAttendanceQuerySchema } from "@/src/features/admin-teachers/teacher-schemas"
+import { getTeacherAttendance } from "@/src/features/admin-teachers/teacher-service"
+
+interface TeacherRouteContext {
+  params: Promise<{ id: string }>
+}
+
+export async function GET(request: Request, context: TeacherRouteContext) {
+  try {
+    await requireAdmin()
+    const { id } = await context.params
+    const searchParams = new URL(request.url).searchParams
+    const parsed = teacherAttendanceQuerySchema.safeParse({
+      from: searchParams.get("from"),
+      to: searchParams.get("to"),
+    })
+
+    if (!parsed.success) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Invalid attendance range")
+    }
+
+    return NextResponse.json({ items: await getTeacherAttendance(id, parsed.data) })
+  } catch (error) {
+    return errorResponse(error)
+  }
+}

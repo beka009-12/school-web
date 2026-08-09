@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import axios from "axios"
 import { useTranslations } from "next-intl"
 import { PhoneInput } from "@/src/components/ui/phone-input/PhoneInput"
-import type { TeacherMutationResponse } from "@/src/features/admin-teachers/teacher-types"
+import type { CreateTeacherResponse } from "@/src/api/generated/models"
 import { normalizePhone } from "@/src/lib/phone"
 import scss from "./page.module.scss"
 
@@ -73,7 +73,7 @@ export function CreateTeacherDialog({ open, onClose, onCreated }: CreateTeacherD
 
     setSubmitting(true)
     try {
-      const { data } = await axios.post<TeacherMutationResponse>("/api/admin/teachers", {
+      const { data } = await axios.post<CreateTeacherResponse>("/api/admin/teachers", {
         ...form,
         phone,
       })

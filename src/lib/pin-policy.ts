@@ -1,23 +1,40 @@
-export const pinSchema = /^\d{4}$/;
+import { z } from "zod"
+import { ApiError } from "@/src/lib/api-error"
 
-export function validatePinChange(
-  currentPin: string,
-  newPin: string,
-  confirmPin: string,
-): void {
-  if (!pinSchema.test(currentPin) || !pinSchema.test(newPin)) {
-    throw new Error("INVALID_PIN");
+const pinSchema = z.string().regex(/^\d{4}$/)
+
+const pinChangeSchema = z
+  .object({
+    currentPin: pinSchema,
+    newPin: pinSchema,
+    confirmPin: pinSchema,
+  })
+  .superRefine((value, context) => {
+    if (value.newPin !== value.confirmPin) {
+      context.addIssue({
+        code: "custom",
+        path: ["confirmPin"],
+        message: "PIN confirmation does not match",
+      })
+    }
+
+    if (value.currentPin === value.newPin) {
+      context.addIssue({
+        code: "custom",
+        path: ["newPin"],
+        message: "New PIN must differ from current PIN",
+      })
+    }
+  })
+
+export type PinChangeInput = z.infer<typeof pinChangeSchema>
+
+export function parsePinChangeInput(input: unknown): PinChangeInput {
+  const result = pinChangeSchema.safeParse(input)
+
+  if (!result.success) {
+    throw new ApiError(400, "VALIDATION_ERROR", "Invalid PIN change request")
   }
 
-  if (newPin !== confirmPin) {
-    throw new Error("PIN_CONFIRMATION_MISMATCH");
-  }
-
-  if (currentPin === newPin) {
-    throw new Error("PIN_UNCHANGED");
-  }
-}
-
-export function nextPinSessionVersion(sessionVersion: number): number {
-  return sessionVersion + 1;
+  return result.data
 }

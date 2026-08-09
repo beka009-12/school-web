@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { env } from "./env";
+
 export interface GeoPoint {
   lat: number;
   lng: number;
@@ -10,7 +13,17 @@ export interface SchoolGeo extends GeoPoint {
 export type GeoStatus = "ok" | "far" | "no_geo";
 
 const EARTH_RADIUS_M = 6_371_000;
+
 export const MAX_GEO_ACCURACY_BUFFER_M = 100;
+
+export const geoReadingSchema = z
+  .object({
+    lat: z.number().finite().min(-90).max(90),
+    lng: z.number().finite().min(-180).max(180),
+    accuracy: z.number().finite().min(0).optional(),
+  })
+  .partial()
+  .nullable();
 
 /** Расстояние между двумя точками по формуле хаверсина, в метрах */
 export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
@@ -23,12 +36,19 @@ export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
   return Math.round(2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h)));
 }
 
-export function getSchoolGeo(): SchoolGeo {
-  return {
-    lat: env.SCHOOL_LAT,
-    lng: env.SCHOOL_LNG,
-    radiusM: env.SCHOOL_RADIUS_M,
-  };
+/** Координаты школы из проверенного окружения; вне production могут отсутствовать */
+export function getSchoolGeo(): SchoolGeo | null {
+  const { SCHOOL_LAT: lat, SCHOOL_LNG: lng, SCHOOL_RADIUS_M: radiusM } = env;
+
+  if (lat === undefined || lng === undefined || radiusM === undefined) {
+    if (env.NODE_ENV === "production") {
+      throw new Error("School geolocation configuration is required in production");
+    }
+
+    return null;
+  }
+
+  return { lat, lng, radiusM };
 }
 
 export interface GeoReading extends GeoPoint {
@@ -47,16 +67,6 @@ export function evaluateGeo(
 ): GeoEvaluation {
   if (!userGeo) return { status: "no_geo", distanceM: null };
 
-  if (
-    !Number.isFinite(userGeo.lat) ||
-    !Number.isFinite(userGeo.lng) ||
-    (userGeo.accuracy !== null &&
-      userGeo.accuracy !== undefined &&
-      (!Number.isFinite(userGeo.accuracy) || userGeo.accuracy < 0))
-  ) {
-    return { status: "no_geo", distanceM: null };
-  }
-
   const distanceM = distanceMeters(userGeo, school);
   const accuracyBuffer = Math.min(
     userGeo.accuracy ?? 0,
@@ -68,4 +78,3 @@ export function evaluateGeo(
     distanceM,
   };
 }
-import { env } from "./env";
