@@ -16,6 +16,18 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+
+  &:active {
+    transform: scale(.99);
+  }
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    outline-offset: 3px;
+  }
 }
 
 .avatar {
@@ -72,6 +84,25 @@
   color: var(--color-text);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+}
+
+.arrow {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--color-accent-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+    box-shadow: 0 8px 24px rgb(22 24 15 / 6%);
+    transform: translateY(-1px);
+  }
 }
 
 .miniFar {

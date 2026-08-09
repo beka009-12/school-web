@@ -1,41 +1,41 @@
-"use client"
-import { useEffect, useRef, useState } from "react"
-import { useTranslations, useLocale } from "next-intl"
-import scss from "./Header.module.scss"
+"use client";
+import { useEffect, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
+import { switchLocaleCookie } from "@/src/lib/switch-locale";
+import scss from "./Header.module.scss";
 
 const LOCALES = [
   { code: "ru", label: "РУ" },
   { code: "ky", label: "КЫ" },
-]
+];
 
 interface HeaderProps {
-  heroRef?: React.RefObject<HTMLDivElement | null>
+  heroRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 export function Header({ heroRef }: HeaderProps) {
-  const t      = useTranslations("common")
-  const locale = useLocale()
+  const t = useTranslations("common");
+  const locale = useLocale();
   // When no heroRef provided (admin page), header is always visible
-  const [visible, setVisible] = useState(!heroRef)
+  const [visible, setVisible] = useState(!heroRef);
 
   useEffect(() => {
-    if (!heroRef) return
-    const el = heroRef.current
-    if (!el) return
+    if (!heroRef) return;
+    const el = heroRef.current;
+    if (!el) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => setVisible(!entry.isIntersecting),
       { threshold: 0, rootMargin: "0px" },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [heroRef])
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [heroRef]);
 
   const switchLocale = (code: string) => {
-    if (code === locale) return
-    document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000`
-    window.location.reload()
-  }
+    if (code === locale) return;
+    switchLocaleCookie(code);
+  };
 
   return (
     <header className={`${scss.header} ${visible ? scss.visible : ""}`}>
@@ -54,5 +54,5 @@ export function Header({ heroRef }: HeaderProps) {
         </div>
       </div>
     </header>
-  )
+  );
 }

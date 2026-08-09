@@ -3,7 +3,8 @@ import { startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
 import { UserRole } from "@/src/generated/prisma/enums"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { requireAdmin } from "@/src/lib/auth"
+import { errorResponse } from "@/src/lib/api-error"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 
 interface AttendanceRecord {
@@ -23,19 +24,7 @@ interface TeacherWithAttendance {
 
 export async function GET(request: Request) {
   try {
-    const session = await getSession()
-    if (!session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    // Check role from DB — session may be stale after role change
-    const caller = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { role: true },
-    })
-    if (caller?.role !== UserRole.ADMIN) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    await requireAdmin()
 
     const { searchParams } = new URL(request.url)
     const offset = parseInt(searchParams.get("offset") ?? "0", 10)
@@ -99,6 +88,6 @@ export async function GET(request: Request) {
     })
   } catch (error) {
     console.error("[GET /api/admin/week]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }

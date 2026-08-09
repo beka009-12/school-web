@@ -1,9 +1,7 @@
 "use client"
-import { useState, useEffect } from "react"
 import { motion } from "motion/react"
 import { useTranslations } from "next-intl"
 import { motionTokens } from "@/src/lib/motion-tokens"
-import { motionConfig } from "@/src/lib/motion-config"
 import scss from "./StatsCards.module.scss"
 
 interface Stats {
@@ -50,30 +48,12 @@ const item = {
 
 export function StatsCards({ stats }: StatsCardsProps) {
   const t = useTranslations("dashboard")
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-
   const cards = [
     { label: t("totalHours"), value: formatMinutes(stats.totalMinutes) },
     { label: t("daysPresent"), value: String(stats.presentDays) },
     { label: t("avgArrival"), value: formatTime(stats.avgArrivalMinutes) },
     { label: t("streak"), value: `${stats.streak} д` },
   ]
-
-  const animate = mounted && motionConfig.shouldAnimate()
-
-  if (!animate) {
-    return (
-      <div className={scss.grid}>
-        {cards.map((c) => (
-          <div key={c.label} className={scss.card}>
-            <span className={scss.value}>{c.value}</span>
-            <span className={scss.label}>{c.label}</span>
-          </div>
-        ))}
-      </div>
-    )
-  }
 
   return (
     <motion.div

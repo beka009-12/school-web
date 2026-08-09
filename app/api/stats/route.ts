@@ -2,7 +2,8 @@ import { NextResponse } from "next/server"
 import { subDays, startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
 import { prisma } from "@/src/lib/prisma"
-import { getSession } from "@/src/lib/session"
+import { requireUser } from "@/src/lib/auth"
+import { errorResponse } from "@/src/lib/api-error"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
 
 interface AttendanceRecord {
@@ -15,10 +16,7 @@ interface AttendanceRecord {
 
 export async function GET() {
   try {
-    const session = await getSession()
-    if (!session.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const user = await requireUser()
 
     const todayStr = format(new Date(), "yyyy-MM-dd", { timeZone: SCHOOL_TZ })
     const now = new Date(`${todayStr}T00:00:00.000Z`)
@@ -27,7 +25,7 @@ export async function GET() {
 
     const records: AttendanceRecord[] = await prisma.attendance.findMany({
       where: {
-        userId: session.userId,
+        userId: user.id,
         date: { gte: thirtyDaysAgo },
       },
       orderBy: { date: "asc" },
@@ -87,7 +85,7 @@ export async function GET() {
     })
   } catch (error) {
     console.error("[GET /api/stats]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }
 

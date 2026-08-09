@@ -1,19 +1,19 @@
 import { redirect } from "next/navigation"
 import { UserRole } from "@/src/generated/prisma/enums"
-import { getSession } from "@/src/lib/session"
-import { prisma } from "@/src/lib/prisma"
+import { ApiError } from "@/src/lib/api-error"
+import { requireUser } from "@/src/lib/auth"
 import { HomeClient } from "./HomeClient"
 
 export default async function HomePage() {
-  const session = await getSession()
-  if (!session.userId) redirect("/login")
-
-  // Проверяем роль из БД — админ не должен видеть учительский дашборд
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { role: true },
-  })
-  if (user?.role === UserRole.ADMIN) redirect("/admin")
+  try {
+    const user = await requireUser()
+    if (user.role === UserRole.ADMIN) redirect("/admin")
+  } catch (error) {
+    if (error instanceof ApiError) {
+      redirect(error.code === "PIN_CHANGE_REQUIRED" ? "/change-pin" : "/login")
+    }
+    throw error
+  }
 
   return <HomeClient />
 }

@@ -9,15 +9,17 @@ export function isPhoneComplete(masked: string): boolean {
 }
 
 interface PhoneInputProps {
+  id?: string
   value: string
   onChange: (value: string) => void
   className?: string
   autoFocus?: boolean
 }
 
-export function PhoneInput({ value, onChange, className, autoFocus }: PhoneInputProps) {
+export function PhoneInput({ id, value, onChange, className, autoFocus }: PhoneInputProps) {
   return (
     <IMaskInput
+      id={id}
       mask="+996 000 00-00-00"
       value={value}
       onAccept={(val: string) => onChange(val)}

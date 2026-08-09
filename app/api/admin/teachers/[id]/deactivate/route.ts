@@ -1,0 +1,3 @@
+import { NextResponse } from "next/server"; import { errorResponse } from "@/src/lib/api-error"; import { requireAdmin } from "@/src/lib/auth"; import { assertSameOrigin } from "@/src/lib/origin"; import { setTeacherActive } from "@/src/features/admin-teachers/teacher-service";
+interface Context { params: Promise<{ id: string }> }
+export async function POST(request: Request, context: Context) { try { assertSameOrigin(request); const admin = await requireAdmin(); return NextResponse.json({ teacher: await setTeacherActive(admin.id, (await context.params).id, false) }); } catch (error: unknown) { return errorResponse(error); } }

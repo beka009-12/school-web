@@ -7,9 +7,10 @@ interface PinInputProps {
   onChange: (value: string) => void;
   label?: string;
   error?: string;
+  autoFocus?: boolean;
 }
 
-export function PinInput({ value, onChange, label, error }: PinInputProps) {
+export function PinInput({ value, onChange, label, error, autoFocus = false }: PinInputProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length: 4 }, (_, i) => value[i] ?? "");
 
@@ -54,6 +55,7 @@ export function PinInput({ value, onChange, label, error }: PinInputProps) {
             onKeyDown={(e) => handleKeyDown(i, e)}
             onFocus={handleFocus}
             autoComplete="off"
+            autoFocus={autoFocus && i === 0}
           />
         ))}
       </div>

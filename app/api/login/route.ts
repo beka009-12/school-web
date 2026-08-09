@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
-import { UserRole } from "@/src/generated/prisma/enums"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
+import { normalizePhone } from "@/src/lib/phone"
+import { isLocked, nextFailureState, successfulLoginState } from "@/src/lib/login-policy"
+import { errorResponse } from "@/src/lib/api-error"
 
 const schema = z.object({
-  phone: z.string().min(10).max(20),
+  phone: z.string().min(10).max(20).transform(normalizePhone),
   pin:   z.string().length(4).regex(/^\d{4}$/),
 })
 
@@ -15,45 +17,54 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { phone, pin } = schema.parse(body)
 
-    // Admin path — credentials from env, role always "admin"
-    if (
-      phone === process.env.ADMIN_PHONE &&
-      pin   === process.env.ADMIN_PIN
-    ) {
-      const admin = await prisma.user.upsert({
-        where:  { phone },
-        update: { role: UserRole.ADMIN },
-        create: { phone, firstName: "Admin", lastName: "School", role: UserRole.ADMIN },
-      })
-      const session = await getSession()
-      session.userId = admin.id
-      session.role   = "admin"
-      await session.save()
-      return NextResponse.json({ role: "admin" })
-    }
-
-    // Teacher path — verify bcrypt PIN
     const user = await prisma.user.findUnique({ where: { phone } })
-
-    // Dummy hash run when user is missing to equalise bcrypt timing
     const dummyHash = "$2a$10$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
     const pinOk = await bcrypt.compare(pin, user?.pin ?? dummyHash)
 
     if (!user || !user.pin || !pinOk) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })
+      if (user) {
+        const failureState = nextFailureState(user.failedLoginAttempts)
+        await prisma.user.update({ where: { id: user.id }, data: failureState })
+      }
+      return NextResponse.json(
+        { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials" } },
+        { status: 401 },
+      )
     }
+
+    if (!user.isActive) {
+      return NextResponse.json(
+        { error: { code: "ACCOUNT_INACTIVE", message: "Account inactive" } },
+        { status: 403 },
+      )
+    }
+
+    if (isLocked(user.lockedUntil)) {
+      return NextResponse.json(
+        { error: { code: "ACCOUNT_LOCKED", message: "Account temporarily locked" } },
+        { status: 423 },
+      )
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: successfulLoginState(),
+    })
 
     const session = await getSession()
     session.userId = user.id
-    session.role   = user.role
+    session.sessionVersion = user.sessionVersion
     await session.save()
 
-    return NextResponse.json({ role: user.role })
+    return NextResponse.json({
+      role: user.role === "ADMIN" ? "admin" : "teacher",
+      mustChangePin: user.mustChangePin,
+    })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues }, { status: 400 })
     }
     console.error("[POST /api/login]", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return errorResponse(error)
   }
 }

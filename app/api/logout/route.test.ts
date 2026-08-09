@@ -1,6 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import test, { describe } from "node:test";
+import assert from "node:assert/strict";
 import { ApiError } from "@/src/lib/api-error";
-import { createLogoutHandler } from "./route";
+import { createLogoutHandler } from "./logout-handler";
 
 const request = new Request("https://school.example/api/logout", {
   method: "POST",
@@ -22,9 +23,9 @@ describe("POST /api/logout", () => {
 
     const response = await handler(request);
 
-    expect(wasDestroyed).toBe(true);
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: true });
+    assert.strictEqual(wasDestroyed, true);
+    assert.strictEqual(response.status, 200);
+    assert.deepStrictEqual(await response.json(), { ok: true });
   });
 
   test("returns a stable server error when the session cannot be read", async () => {
@@ -38,8 +39,8 @@ describe("POST /api/logout", () => {
 
     const response = await handler(request);
 
-    expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({
+    assert.strictEqual(response.status, 500);
+    assert.deepStrictEqual(await response.json(), {
       error: {
         code: "INTERNAL_SERVER_ERROR",
         message: "Internal server error",
@@ -56,15 +57,15 @@ describe("POST /api/logout", () => {
       },
       () => undefined,
       () => {
-        throw new ApiError(403, "FORBIDDEN", "Forbidden");
+        throw new ApiError(403, "Forbidden");
       },
     );
 
     const response = await handler(request);
 
-    expect(wasSessionRead).toBe(false);
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({
+    assert.strictEqual(wasSessionRead, false);
+    assert.strictEqual(response.status, 403);
+    assert.deepStrictEqual(await response.json(), {
       error: { code: "FORBIDDEN", message: "Forbidden" },
     });
   });

@@ -70,13 +70,17 @@
   font-weight: 700;
   font-size: 0.71875rem;
   flex-shrink: 0;
+  text-decoration: none;
+  transition: transform .18s ease;
+  &:hover { transform: translateY(-2px); }
+  &:focus-visible { outline: 3px solid rgb(3 105 161 / 28%); outline-offset: 3px; }
 }
 
 /* ── Main ─────────────────────────────── */
 
 .main {
   flex: 1;
-  padding: 22px 26px;
+  padding: 30px 26px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -86,6 +90,94 @@
 
   @media (max-width: 640px) {
     padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+}
+
+.pageHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-bottom: var(--space-2);
+
+  h1 {
+    margin: 5px 0 4px;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 4vw, 2.35rem);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--color-text);
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: .8125rem;
+  }
+
+  @media (max-width: 640px) {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+}
+
+.eyebrow,
+.dialogEyebrow {
+  color: var(--color-accent-deep);
+  font-size: .6875rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.addTeacherButton,
+.primaryButton,
+.secondaryButton {
+  min-height: 46px;
+  border-radius: 13px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease, opacity 180ms ease;
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: .55;
+  }
+}
+
+.addTeacherButton,
+.primaryButton {
+  border: 1px solid var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #26291c;
+  }
+}
+
+.addTeacherButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  span {
+    color: var(--color-accent);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1;
   }
 }
 
@@ -149,6 +241,176 @@
 
 .actions {
   margin-left: auto;
+}
+
+/* ── Create teacher dialog ───────────── */
+
+.dialogOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(22 24 15 / 48%);
+  backdrop-filter: blur(6px);
+  animation: overlayIn 180ms ease-out;
+}
+
+.dialog {
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--color-border) 75%, white);
+  border-radius: 28px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: 0 28px 80px rgb(22 24 15 / 22%);
+  animation: dialogIn 220ms ease-out;
+
+  form {
+    display: grid;
+    gap: 18px;
+  }
+
+  h2 {
+    margin: 6px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 4vw, 2rem);
+    letter-spacing: -.035em;
+  }
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.dialogStep {
+  float: right;
+  margin-left: 12px;
+  color: var(--color-faint);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.dialogLead {
+  margin: 10px 0 20px;
+  color: var(--color-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.closeButton {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+
+  &:hover { background: var(--color-surface); }
+  &:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-accent) 32%, transparent); }
+}
+
+.nameFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: .8125rem;
+  font-weight: 700;
+
+  input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: #FEFDFC;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+
+    &:focus {
+      border-color: var(--color-accent);
+      outline: none;
+      background: var(--color-bg);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
+    }
+  }
+}
+
+.formError {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FFF0EE;
+  color: #A3332A;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+
+.dialogActions {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.secondaryButton {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+
+  &:hover { background: var(--color-surface); }
+}
+
+.pinOutput {
+  display: block;
+  margin: 22px 0 4px;
+  padding: 22px 18px;
+  border: 1px dashed color-mix(in srgb, var(--color-accent-deep) 40%, var(--color-border));
+  border-radius: 16px;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 3rem);
+  font-weight: 650;
+  letter-spacing: .28em;
+  text-align: center;
+  text-indent: .28em;
+  user-select: all;
+}
+
+@keyframes overlayIn { from { opacity: 0; } }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogOverlay,
+  .dialog { animation: none; }
+
+  .addTeacherButton,
+  .primaryButton,
+  .secondaryButton { transition: none; }
 }
 
 /* ── Legend ───────────────────────────── */

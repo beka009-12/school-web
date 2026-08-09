@@ -10,6 +10,7 @@ export interface SchoolGeo extends GeoPoint {
 export type GeoStatus = "ok" | "far" | "no_geo";
 
 const EARTH_RADIUS_M = 6_371_000;
+export const MAX_GEO_ACCURACY_BUFFER_M = 100;
 
 /** Расстояние между двумя точками по формуле хаверсина, в метрах */
 export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
@@ -22,25 +23,12 @@ export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
   return Math.round(2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h)));
 }
 
-/** Координаты школы из env; null, если гео-проверка не настроена или некорректна */
-export function getSchoolGeo(): SchoolGeo | null {
-  const lat = parseFloat(process.env.SCHOOL_LAT ?? "");
-  const lng = parseFloat(process.env.SCHOOL_LNG ?? "");
-
-  // Проверяем на NaN и на валидность географических диапазонов
-  if (Number.isNaN(lat) || lat < -90 || lat > 90) return null;
-  if (Number.isNaN(lng) || lng < -180 || lng > 180) return null;
-
-  // Исключаем ложные координаты 0.0, если они не предполагаются архитектурой
-  if (lat === 0 && lng === 0) return null;
-
-  // Защищаем радиус от NaN, если в env передана строка-ошибка
-  let radiusM = parseInt(process.env.SCHOOL_RADIUS_M ?? "", 10);
-  if (Number.isNaN(radiusM) || radiusM <= 0) {
-    radiusM = 200; // безопасный дефолт
-  }
-
-  return { lat, lng, radiusM };
+export function getSchoolGeo(): SchoolGeo {
+  return {
+    lat: env.SCHOOL_LAT,
+    lng: env.SCHOOL_LNG,
+    radiusM: env.SCHOOL_RADIUS_M,
+  };
 }
 
 export interface GeoReading extends GeoPoint {
@@ -59,7 +47,25 @@ export function evaluateGeo(
 ): GeoEvaluation {
   if (!userGeo) return { status: "no_geo", distanceM: null };
 
+  if (
+    !Number.isFinite(userGeo.lat) ||
+    !Number.isFinite(userGeo.lng) ||
+    (userGeo.accuracy !== null &&
+      userGeo.accuracy !== undefined &&
+      (!Number.isFinite(userGeo.accuracy) || userGeo.accuracy < 0))
+  ) {
+    return { status: "no_geo", distanceM: null };
+  }
+
   const distanceM = distanceMeters(userGeo, school);
-  const effective = distanceM - (userGeo.accuracy ?? 0);
-  return { status: effective <= school.radiusM ? "ok" : "far", distanceM };
+  const accuracyBuffer = Math.min(
+    userGeo.accuracy ?? 0,
+    MAX_GEO_ACCURACY_BUFFER_M,
+  );
+  const effectiveDistanceM = Math.max(0, distanceM - accuracyBuffer);
+  return {
+    status: effectiveDistanceM <= school.radiusM ? "ok" : "far",
+    distanceM,
+  };
 }
+import { env } from "./env";
