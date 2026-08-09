@@ -1,10 +1,8 @@
 "use client"
 import { IMaskInput } from "react-imask"
+import { normalizePhone } from "@/src/lib/phone"
 
-/** "+996 700 12-34-56" → "+996700123456" — канонический вид для API и БД */
-export function normalizePhone(masked: string): string {
-  return masked.replace(/[\s-]/g, "")
-}
+export { normalizePhone } from "@/src/lib/phone"
 
 export function isPhoneComplete(masked: string): boolean {
   return normalizePhone(masked).length === 13
