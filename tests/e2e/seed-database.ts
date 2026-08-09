@@ -6,7 +6,7 @@ import {
 } from "../helpers/test-database"
 import { E2E_DIRECTOR } from "./test-data"
 
-export default async function globalSetup(): Promise<void> {
+async function seedDatabase(): Promise<void> {
   const database = await getTestDatabase()
 
   try {
@@ -21,4 +21,11 @@ export default async function globalSetup(): Promise<void> {
   } finally {
     await database.$disconnect()
   }
+}
+
+try {
+  await seedDatabase()
+} catch {
+  console.error("E2E database seed failed")
+  process.exitCode = 1
 }

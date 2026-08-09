@@ -19,6 +19,7 @@ process.env.CRON_SECRET ??= "e2e-cron-secret-at-least-24-characters"
 process.env.SCHOOL_LAT ??= "40.203969"
 process.env.SCHOOL_LNG ??= "71.684929"
 process.env.SCHOOL_RADIUS_M ??= "200"
+process.env.E2E_FORCE_WORKING_DAY = "1"
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -27,7 +28,6 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: process.env.CI ? "github" : "list",
-  globalSetup: "./tests/e2e/global-setup.ts",
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "on-first-retry",
@@ -38,7 +38,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "bunx prisma migrate deploy && bun run dev",
+    command: "bunx prisma migrate deploy && bun tests/e2e/seed-database.ts && bun run dev",
     url: "http://127.0.0.1:3000/login",
     reuseExistingServer: false,
     timeout: 120_000,
