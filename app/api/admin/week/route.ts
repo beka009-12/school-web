@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { startOfWeek, addDays } from "date-fns"
 import { format } from "date-fns-tz"
+import { UserRole } from "@/src/generated/prisma/enums"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 import { SCHOOL_TZ } from "@/src/lib/date-helpers"
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
       where: { id: session.userId },
       select: { role: true },
     })
-    if (caller?.role !== "admin") {
+    if (caller?.role !== UserRole.ADMIN) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
     const weekDays  = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
     const teachers = await prisma.user.findMany({
-      where: { role: "teacher" },
+      where: { role: UserRole.TEACHER },
       include: {
         attendance: {
           where: {

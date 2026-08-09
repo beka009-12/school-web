@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
+import { UserRole } from "@/src/generated/prisma/enums"
 import { prisma } from "@/src/lib/prisma"
 import { getSession } from "@/src/lib/session"
 
@@ -21,8 +22,8 @@ export async function POST(request: Request) {
     ) {
       const admin = await prisma.user.upsert({
         where:  { phone },
-        update: { role: "admin" },
-        create: { phone, firstName: "Admin", lastName: "School", role: "admin" },
+        update: { role: UserRole.ADMIN },
+        create: { phone, firstName: "Admin", lastName: "School", role: UserRole.ADMIN },
       })
       const session = await getSession()
       session.userId = admin.id
