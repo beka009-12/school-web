@@ -18,5 +18,5 @@ export default async function ProfilePage() {
     throw error
   }
 
-  return <ProfileClient initialProfile={profile} />
+  return <ProfileClient profile={profile} />
 }

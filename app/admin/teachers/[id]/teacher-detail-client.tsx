@@ -80,7 +80,7 @@ export function TeacherDetailClient({ teacherId, initialDetail }: TeacherDetailC
   return (
     <main className={styles.page}>
       <div className={styles.shell}>
-        <Link className={styles.back} href="/admin/teachers">← {t("back")}</Link>
+        <Link className={styles.back} href="/admin">← {t("back")}</Link>
 
         <header className={styles.hero}>
           <span className={styles.initials} aria-hidden="true">{teacher.firstName[0]}{teacher.lastName[0]}</span>

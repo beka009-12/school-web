@@ -142,12 +142,6 @@ export function useListTeachers<TData = Awaited<ReturnType<typeof listTeachers>>
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-
-
-
-
-
 export const createTeacher = (
     teacherInput: TeacherInput,
  signal?: AbortSignal
@@ -286,11 +280,6 @@ export function useGetTeacher<TData = Awaited<ReturnType<typeof getTeacher>>, TE
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-
-
-
-
 
 export const updateTeacher = (
     id: string,
@@ -607,9 +596,3 @@ export function useGetTeacherAttendance<TData = Awaited<ReturnType<typeof getTea
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-
-
-
-
-

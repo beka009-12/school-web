@@ -6,6 +6,7 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table"
 import { useTranslations } from "next-intl"
+import Link from "next/link"
 import { format, parseISO } from "date-fns"
 import { ru } from "date-fns/locale"
 import scss from "./WeekTable.module.scss"
@@ -89,13 +90,28 @@ export function WeekTable({ data }: WeekTableProps) {
       cell: ({ row }) => {
         const name = row.original.name ?? "—"
         const [bg, fg] = AVATAR_PALETTE[row.index % AVATAR_PALETTE.length]
-        return (
-          <span className={scss.nameCell}>
+        const content = (
+          <>
             <span className={scss.rowAvatar} style={{ background: bg, color: fg }}>
               {initialsOf(name)}
             </span>
             <span className={scss.rowName}>{name}</span>
-          </span>
+            <svg className={scss.rowArrow} viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" />
+            </svg>
+          </>
+        )
+
+        return (
+          row.original.id ? (
+            <Link
+              href={`/admin/teachers/${row.original.id}`}
+              className={scss.nameCell}
+              aria-label={t("openTeacher", { name })}
+            >
+              {content}
+            </Link>
+          ) : <span className={scss.nameCell}>{content}</span>
         )
       },
     },
@@ -156,7 +172,7 @@ export function WeekTable({ data }: WeekTableProps) {
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className={scss.tr}>
+            <tr key={row.id} className={`${scss.tr} ${row.original.id ? scss.trInteractive : ""}`}>
               {row.getVisibleCells().map((cell, i) => (
                 <td
                   key={cell.id}

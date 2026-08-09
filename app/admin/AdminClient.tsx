@@ -1,7 +1,7 @@
 "use client"
-import Link from "next/link"
 import { useState } from "react"
 import { useTranslations } from "next-intl"
+import Link from "next/link"
 import { parseISO, format, isSameMonth } from "date-fns"
 import { ru } from "date-fns/locale"
 import { useGetAdminWeek } from "@/src/api/generated/endpoints/admin/admin"
@@ -10,6 +10,7 @@ import { WeekTable } from "@/src/components/admin/week-table/WeekTable"
 import { WeekList } from "@/src/components/admin/week-list/WeekList"
 import { ExcelButton } from "@/src/components/admin/excel-button/ExcelButton"
 import { Skeleton } from "@/src/components/ui/skeleton/Skeleton"
+import { CreateTeacherDialog } from "./create-teacher-dialog"
 import scss from "./page.module.scss"
 
 function weekLabel(start?: string, end?: string): string {
@@ -25,7 +26,8 @@ export function AdminClient() {
   const t = useTranslations("admin")
   const profileT = useTranslations("profile")
   const [offset, setOffset] = useState(0)
-  const { data, isLoading } = useGetAdminWeek({ offset })
+  const [showCreateTeacher, setShowCreateTeacher] = useState(false)
+  const { data, isLoading, refetch } = useGetAdminWeek({ offset })
   const { data: meData } = useMe()
 
   const user = meData?.user
@@ -46,13 +48,22 @@ export function AdminClient() {
               {user.firstName} {user.lastName} · {t("role")}
             </span>
           )}
-          <Link className={scss.avatar} href="/profile" aria-label={profileT("openProfile")}>
-            {initials}
-          </Link>
+          <Link href="/profile" className={scss.avatar} aria-label={profileT("openProfile")}>{initials}</Link>
         </div>
       </div>
 
       <main className={scss.main}>
+        <div className={scss.pageHeading}>
+          <div>
+            <span className={scss.eyebrow}>{t("attendance")}</span>
+            <h1>{t("teamToday")}</h1>
+            <p>{t("teamTodayHint")}</p>
+          </div>
+          <button className={scss.addTeacherButton} onClick={() => setShowCreateTeacher(true)}>
+            <span aria-hidden="true">+</span>
+            {t("addTeacher")}
+          </button>
+        </div>
         {/* ── Week switcher + export ── */}
         <div className={scss.toolbar}>
           <div className={scss.weekNav}>
@@ -81,9 +92,6 @@ export function AdminClient() {
           )}
 
           <div className={scss.actions}>
-            <Link className={scss.teachersLink} href="/admin/teachers">
-              {t("teachers")}
-            </Link>
             {data && <ExcelButton data={data} />}
           </div>
         </div>
@@ -111,6 +119,13 @@ export function AdminClient() {
           </>
         ) : null}
       </main>
+      <CreateTeacherDialog
+        open={showCreateTeacher}
+        onClose={() => setShowCreateTeacher(false)}
+        onCreated={async () => {
+          await refetch()
+        }}
+      />
     </div>
   )
 }

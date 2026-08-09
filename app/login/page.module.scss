@@ -60,6 +60,15 @@
   gap: var(--space-3);
 }
 
+.progress { display: grid; gap: 7px; margin-top: -8px; }
+.progressText { color: var(--color-muted); font-size: .6875rem; font-weight: 650; }
+.progressTrack { height: 3px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-border); }
+.progressTrack > span { display: block; width: 50%; height: 100%; border-radius: inherit; background: var(--color-accent); transition: width .2s ease; }
+.progressTrack > .progressComplete { width: 100%; }
+.phoneSummary { display: grid; gap: 3px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--color-border-soft); }
+.phoneSummary span { color: var(--color-muted); font-size: .6875rem; }
+.phoneSummary strong { color: var(--color-text); font-size: .875rem; font-variant-numeric: tabular-nums; }
+
 .field {
   display: flex;
   flex-direction: column;
@@ -125,7 +134,8 @@
   color: var(--color-muted);
   font-family: var(--font-sans);
   text-align: center;
-  padding: 0;
+  min-height: 44px;
+  padding: 8px;
 
   &:hover { color: var(--color-text); }
 }

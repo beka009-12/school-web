@@ -1,103 +1,159 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, type FormEvent } from "react"
 import axios from "axios"
+import { AnimatePresence, motion } from "motion/react"
+import { useRouter } from "next/navigation"
 import { PinInput } from "@/src/components/ui/pin-input/PinInput"
-import styles from "./page.module.scss"
+import { springs } from "@/src/lib/motion-tokens"
+import scss from "./page.module.scss"
 
-interface PinChangeResponse {
-  redirectTo: "/" | "/admin"
-}
-
-interface PinChangeErrorResponse {
+interface PinApiError {
   error?: {
     code?: string
   }
 }
 
-function getPinChangeErrorMessage(error: unknown): string {
-  if (!axios.isAxiosError<PinChangeErrorResponse>(error)) {
-    return "Не удалось изменить PIN. Попробуйте ещё раз."
-  }
-
-  const code = error.response?.data.error?.code
-
-  if (code === "INVALID_CURRENT_PIN") {
-    return "Текущий PIN указан неверно."
-  }
-
-  if (code === "VALIDATION_ERROR") {
-    return "Проверьте PIN-коды и повторите попытку."
-  }
-
-  if (code === "UNAUTHORIZED" || code === "ACCOUNT_INACTIVE") {
-    return "Сессия недействительна. Войдите снова."
-  }
-
-  return "Не удалось изменить PIN. Попробуйте ещё раз."
-}
-
 export function ChangePinForm() {
   const router = useRouter()
+  const [step, setStep] = useState<"current" | "new">("current")
   const [currentPin, setCurrentPin] = useState("")
   const [newPin, setNewPin] = useState("")
   const [confirmPin, setConfirmPin] = useState("")
   const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const continueToNewPin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setError("")
+    if (currentPin.length !== 4) {
+      setError("Введите все четыре цифры PIN-кода")
+      return
+    }
 
-    if (currentPin.length !== 4 || newPin.length !== 4 || confirmPin.length !== 4) {
-      setError("Все PIN-коды должны состоять из четырёх цифр.")
+    setError("")
+    setStep("new")
+  }
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (newPin.length !== 4 || confirmPin.length !== 4) {
+      setError("Введите все четыре цифры PIN-кода")
       return
     }
 
     if (newPin !== confirmPin) {
-      setError("Новый PIN и подтверждение не совпадают.")
-      return
-    }
-
-    if (currentPin === newPin) {
-      setError("Новый PIN должен отличаться от текущего.")
+      setError("Новый PIN и подтверждение не совпадают")
       return
     }
 
     setIsSubmitting(true)
-
+    setError("")
     try {
-      const { data } = await axios.patch<PinChangeResponse>("/api/profile/pin", {
-        currentPin,
-        newPin,
-        confirmPin,
-      })
-
-      router.replace(data.redirectTo)
+      await axios.patch("/api/profile/pin", { currentPin, newPin, confirmPin })
+      router.replace("/")
       router.refresh()
-    } catch (requestError) {
-      setError(getPinChangeErrorMessage(requestError))
+    } catch (requestError: unknown) {
+      const errorCode = axios.isAxiosError<PinApiError>(requestError)
+        ? requestError.response?.data.error?.code
+        : undefined
+
+      if (errorCode === "INVALID_CURRENT_PIN") {
+        setCurrentPin("")
+        setStep("current")
+        setError("Текущий PIN указан неверно")
+      } else {
+        setError("Не удалось сохранить PIN. Выберите другую комбинацию")
+      }
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <PinInput value={currentPin} onChange={setCurrentPin} label="Текущий PIN" />
-      <PinInput value={newPin} onChange={setNewPin} label="Новый PIN" />
-      <PinInput value={confirmPin} onChange={setConfirmPin} label="Повторите новый PIN" />
+    <section className={scss.card} aria-labelledby="change-pin-title">
+      <div className={scss.brand}>
+        <div className={scss.logo}>М</div>
+        <span className={scss.appName}>Мектеп</span>
+        <span className={scss.tagline}>Защита аккаунта</span>
+      </div>
 
-      {error && (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      )}
+      <div className={scss.intro}>
+        <span className={scss.eyebrow}>Первый вход</span>
+        <h1 id="change-pin-title">Создайте свой PIN</h1>
+        <p>Замените временный PIN перед началом работы.</p>
+      </div>
 
-      <button className={styles.button} type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Сохраняем…" : "Сохранить новый PIN"}
-      </button>
-    </form>
+      <div className={scss.progress} aria-label="Шаг смены PIN">
+        <span className={scss.progressText}>Шаг {step === "current" ? "1" : "2"} из 2</span>
+        <span className={scss.progressTrack}>
+          <span className={step === "new" ? scss.progressComplete : ""} />
+        </span>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        {step === "current" ? (
+          <motion.form
+            key="current"
+            className={scss.form}
+            onSubmit={continueToNewPin}
+            initial={{ opacity: 0, x: -14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            transition={{ duration: .18 }}
+          >
+            <PinInput
+              value={currentPin}
+              onChange={setCurrentPin}
+              label="Временный PIN"
+              error={error || undefined}
+              autoFocus
+            />
+            <motion.button
+              type="submit"
+              className={scss.primaryButton}
+              disabled={currentPin.length !== 4}
+              whileTap={{ scale: .98 }}
+              transition={springs.snappy}
+            >
+              Продолжить
+            </motion.button>
+          </motion.form>
+        ) : (
+          <motion.form
+            key="new"
+            className={scss.form}
+            onSubmit={submit}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 10 }}
+            transition={{ duration: .18 }}
+          >
+            <PinInput value={newPin} onChange={setNewPin} label="Новый PIN" autoFocus />
+            <PinInput
+              value={confirmPin}
+              onChange={setConfirmPin}
+              label="Повторите новый PIN"
+              error={error || undefined}
+            />
+            <motion.button
+              type="submit"
+              className={scss.primaryButton}
+              disabled={isSubmitting}
+              whileTap={{ scale: .98 }}
+              transition={springs.snappy}
+            >
+              {isSubmitting ? <span className={scss.spinner} aria-label="Сохраняем" /> : "Сохранить PIN"}
+            </motion.button>
+            <button type="button" className={scss.backButton} onClick={() => {
+              setError("")
+              setStep("current")
+            }}>
+              Вернуться назад
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+    </section>
   )
 }

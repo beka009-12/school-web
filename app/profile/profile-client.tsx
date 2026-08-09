@@ -1,110 +1,63 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { useQueryClient } from "@tanstack/react-query"
-import { useTranslations } from "next-intl"
-import { useLogout } from "@/src/api/generated/endpoints/profile/profile"
-import type { ProfileResponse } from "@/src/features/profile/profile-types"
-import { ProfileCard } from "@/src/components/profile/profile-card/profile-card"
-import { ChangePinForm } from "@/src/components/profile/change-pin-form/change-pin-form"
-import styles from "./page.module.scss"
+import { useState } from "react";
+import axios from "axios";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import type { ProfileResponse } from "@/src/features/profile/profile-types";
+import { ChangePinDialog } from "./change-pin-dialog";
+import scss from "./page.module.scss";
 
-interface ProfileClientProps {
-  initialProfile: ProfileResponse
-}
+interface ProfileClientProps { profile: ProfileResponse }
 
-export function ProfileClient({ initialProfile }: ProfileClientProps) {
-  const t = useTranslations("profile")
-  const router = useRouter()
-  const queryClient = useQueryClient()
-  const [confirmingLogout, setConfirmingLogout] = useState(false)
-  const { user } = initialProfile
-  const homePath = user.role === "admin" ? "/admin" : "/"
+export function ProfileClient({ profile }: ProfileClientProps) {
+  const t = useTranslations("profile");
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user } = profile;
+  const [showChangePin, setShowChangePin] = useState(false);
+  const initials = `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
 
-  const logoutMutation = useLogout({
-    mutation: {
-      onSuccess: () => {
-      queryClient.clear()
-      router.replace("/login")
-      router.refresh()
-      },
-    },
-  })
+  const logout = async () => {
+    if (!window.confirm(t("logoutConfirm"))) return;
+    await axios.post("/api/logout"); queryClient.clear(); router.replace("/login"); router.refresh();
+  };
 
-  return (
-    <main className={styles.page}>
-      <div className={styles.shell}>
-        <header className={styles.header}>
-          <Link className={styles.backLink} href={homePath}>
-            <span aria-hidden="true">←</span> {t("back")}
-          </Link>
-          <div>
-            <span className={styles.eyebrow}>{t("account")}</span>
-            <h1>{t("title")}</h1>
-          </div>
-        </header>
-
-        <div className={styles.grid}>
-          <ProfileCard
-            profile={user}
-            labels={{
-              teacherRole: t("teacherRole"),
-              directorRole: t("directorRole"),
-              phone: t("phone"),
-              active: t("active"),
-            }}
-          />
-
-          <section className={styles.securityPanel} aria-labelledby="security-title">
-            <div className={styles.sectionHeading}>
-              <span className={styles.sectionMark} aria-hidden="true" />
-              <div>
-                <h2 id="security-title">{t("security")}</h2>
-                <p>{t("securityHint")}</p>
-              </div>
-            </div>
-
-            <ChangePinForm />
-
-            <div className={styles.logoutZone}>
-              {!confirmingLogout ? (
-                <button
-                  className={styles.logoutButton}
-                  type="button"
-                  onClick={() => setConfirmingLogout(true)}
-                >
-                  {t("logout")}
-                </button>
-              ) : (
-                <div className={styles.logoutConfirm} role="alertdialog" aria-live="polite">
-                  <p>{t("logoutConfirm")}</p>
-                  <div className={styles.confirmActions}>
-                    <button
-                      className={styles.cancelButton}
-                      type="button"
-                      disabled={logoutMutation.isPending}
-                      onClick={() => setConfirmingLogout(false)}
-                    >
-                      {t("cancel")}
-                    </button>
-                    <button
-                      className={styles.confirmButton}
-                      type="button"
-                      disabled={logoutMutation.isPending}
-                      onClick={() => logoutMutation.mutate()}
-                    >
-                      {logoutMutation.isPending ? t("loggingOut") : t("confirmLogout")}
-                    </button>
-                  </div>
-                </div>
-              )}
-              {logoutMutation.isError && <p className={styles.error} role="alert">{t("errors.LOGOUT_FAILED")}</p>}
-            </div>
-          </section>
+  return <main className={scss.page}>
+    <div className={scss.shell}>
+      <header className={scss.header}>
+        <button type="button" onClick={() => router.back()} aria-label={t("back")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <span>{t("title")}</span>
+      </header>
+      <section className={scss.identity}>
+        <div className={scss.avatar}>{initials}</div><div><h1>{user.firstName} {user.lastName}</h1><p>{user.role === "admin" ? t("directorRole") : t("teacherRole")}</p></div>
+        <span className={scss.status}>{t("active")}</span>
+        <dl><div><dt>{t("phone")}</dt><dd>{user.phone}</dd></div></dl>
+      </section>
+      <section className={scss.security}>
+        <span className={scss.securityIcon} aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="10" rx="3" />
+            <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v2" />
+          </svg>
+        </span>
+        <div className={scss.securityCopy}>
+          <span className={scss.eyebrow}>{t("security")}</span>
+          <h2>{t("pinCode")}</h2>
+          <p>{t("pinSecurityHint")}</p>
         </div>
-      </div>
-    </main>
-  )
+        <button type="button" className={scss.changePinButton} onClick={() => setShowChangePin(true)}>
+          {t("changePinAction")}
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+        </button>
+      </section>
+      <button className={scss.logout} onClick={logout}>{t("logout")}</button>
+    </div>
+    <ChangePinDialog open={showChangePin} onClose={() => setShowChangePin(false)} />
+  </main>;
 }

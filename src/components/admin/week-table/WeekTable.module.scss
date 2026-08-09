@@ -57,6 +57,11 @@
   }
 }
 
+.trInteractive:hover .rowArrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
 .td {
   padding: 7px 6px;
   text-align: center;
@@ -80,6 +85,14 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 9px;
+
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    outline-offset: 4px;
+  }
 }
 
 .rowAvatar {
@@ -101,6 +114,19 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.rowArrow {
+  width: 17px;
+  height: 17px;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--color-accent-deep);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
 /* ── Day chips ────────────────────────── */

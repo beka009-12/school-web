@@ -1,4 +1,6 @@
 "use client"
+import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { AVATAR_PALETTE, fmtH, initialsOf } from "@/src/components/admin/week-table/WeekTable"
 import scss from "./WeekList.module.scss"
 
@@ -22,6 +24,7 @@ interface WeekListProps {
 }
 
 export function WeekList({ data }: WeekListProps) {
+  const t = useTranslations("admin")
   const days = data.days ?? []
   const rows = data.rows ?? []
 
@@ -31,8 +34,8 @@ export function WeekList({ data }: WeekListProps) {
         const [bg, fg] = AVATAR_PALETTE[ri % AVATAR_PALETTE.length]
         const name = row.name ?? "—"
 
-        return (
-          <div key={row.id ?? ri} className={scss.row}>
+        const content = (
+          <>
             <span className={scss.avatar} style={{ background: bg, color: fg }}>
               {initialsOf(name)}
             </span>
@@ -66,7 +69,23 @@ export function WeekList({ data }: WeekListProps) {
               </div>
             </div>
             <span className={scss.total}>{fmtH(row.totalMinutes ?? 0)}</span>
-          </div>
+            <svg className={scss.arrow} viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" />
+            </svg>
+          </>
+        )
+
+        return row.id ? (
+          <Link
+            key={row.id}
+            href={`/admin/teachers/${row.id}`}
+            className={scss.row}
+            aria-label={t("openTeacher", { name })}
+          >
+            {content}
+          </Link>
+        ) : (
+          <div key={ri} className={scss.row}>{content}</div>
         )
       })}
     </div>
